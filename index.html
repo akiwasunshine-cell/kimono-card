@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>きものカード</title>
+<meta name="claude:search" content="文様と色を選んで自分だけの着物をデザインし、名前とひとことを添えたカードを作るきせかえ風のツール。麻の葉・青海波・七宝・市松・矢絣・亀甲・鱗・縞の和柄をプログラムで描き、地色・柄色・帯の色を伝統色から選べる。できたカードは画像にして保存できる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#10151f);--ink:light-dark(#1b1f2a,#ece9e3);--sub:light-dark(#5d6170,#a9adb8);--line:light-dark(#dcd8d0,#2a3242);--panel:light-dark(#ffffff,#171e2b);--ai:#1c2d55;--beni:#d23b4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+header{background:var(--ai);color:#f3f1ec;padding:22px max(5vw,16px) 20px}
+h1{font:600 clamp(32px,6vw,46px)/1.05 "Shippori Mincho","Yu Mincho",serif;margin:0 0 6px}
+header p{margin:0;color:#c9cfde}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+@media(min-width:820px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#stage{position:sticky;top:16px}}
+#stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+#card{width:100%;max-width:400px}
+#card svg{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--ai);background:transparent;font-weight:700}
+.btn.main{background:var(--beni);border-color:var(--beni);color:#fff}
+:root:not([data-theme=light]) .btn:not(.main){border-color:light-dark(var(--ai),#8b9bc4)}
+:focus-visible{outline:3px solid var(--beni);outline-offset:2px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;margin-bottom:14px}
+h2{font:700 17px/1.3 inherit;margin:0 0 10px}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pat{border:2px solid var(--line);border-radius:10px;background:transparent;padding:5px 5px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.pat svg{width:100%;aspect-ratio:1;border-radius:6px;display:block}
+.pat[aria-pressed=true]{border-color:var(--beni);font-weight:700}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid rgb(0 0 0/.12);position:relative}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--beni)}
+.cname{color:var(--sub);font-size:14px;margin:8px 0 0}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--beni);height:44px}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.days button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent}
+.days button[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.note{color:var(--sub);font-size:13px;margin:6px 0 0}
+dialog{border:0;border-radius:16px;padding:18px;max-width:min(92vw,440px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+dialog img{width:100%;border-radius:10px;display:block}
+dialog p{margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>きものカード</h1>
+<p>文様と色を選んで、あなたの着物をカードにしよう</p>
+</header>
+<main>
+<div id="stage">
+  <div id="card" aria-label="できあがったカード"></div>
+  <div class="acts">
+    <button class="btn" id="rand" type="button">おまかせ</button>
+    <button class="btn main" id="save" type="button">画像にする</button>
+  </div>
+</div>
+<div id="ctrl">
+  <section><h2>文様</h2><div class="pats" id="pats"></div></section>
+  <section><h2>地色</h2><div class="sw" id="sw-ground"></div><p class="cname" id="n-ground"></p></section>
+  <section><h2>柄の色</h2><div class="sw" id="sw-fg"></div><p class="cname" id="n-fg"></p></section>
+  <section><h2>帯の色</h2><div class="sw" id="sw-obi"></div><p class="cname" id="n-obi"></p></section>
+  <section><h2>柄の大きさ</h2><input type="range" id="scale" min="0.5" max="2" step="0.05" aria-label="柄の大きさ"></section>
+  <section>
+    <h2>カードに書くこと</h2>
+    <label for="name">ニックネーム</label>
+    <input type="text" id="name" maxlength="12" autocomplete="off">
+    <label for="msg">ひとこと</label>
+    <input type="text" id="msg" maxlength="28" autocomplete="off">
+    <label>行く日</label>
+    <div class="days" id="days"></div>
+    <p class="note">本名・連絡先・SNSのIDなど、個人が特定できることは書かないでください。入力した内容はこの端末の中だけに保存され、どこにも送信されません。はじめに入っているニックネームとひとことは入力例です。</p>
+  </section>
+</div>
+</main>
+<dialog id="dlg">
+  <img id="out" alt="カードの画像">
+  <p>画像を長押し（パソコンは右クリック）して保存してください。</p>
+  <div class="acts"><a class="btn main" id="dl" download="kimono-card.png" style="display:inline-flex;align-items:center;text-decoration:none">ダウンロード</a><button class="btn" id="close" type="button">閉じる</button></div>
+</dialog>
+<script>
+{
+const COLORS=[
+  ['紅','#c53d43'],['朱','#eb6101'],['撫子','#eebbcb'],['灰桜','#e8d3d1'],['山吹','#f8b500'],['黄土','#c39143'],
+  ['萌黄','#aacf53'],['鶯','#928c36'],['若竹','#68be8d'],['浅葱','#00a3af'],['藍','#165e83'],['紺','#223a70'],
+  ['藤','#bbbcde'],['江戸紫','#745399'],['葡萄','#6c2735'],['弁柄','#8f2e14'],['利休鼠','#888e7e'],['墨','#343434'],
+  ['生成','#fbfaf5'],['白練','#f3f3f2']
+];
+const cname=h=>(COLORS.find(c=>c[1]===h)||['',''])[0];
+const DAYS=[['4/17','4/17（土）'],['4/18','4/18（日）'],['4/19','4/19（月）']];
+const R3=Math.sqrt(3);
+const f=n=>+n.toFixed(2);
+const L=(a,b)=>`M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}`;
+
+/* 文様: 1タイル分の SVG を返す。w,h はタイルの大きさ */
+const PATS={
+  asanoha:{n:'麻の葉',w:24,h:24*R3,draw(fg){
+    const s=24,H=s*R3/2;let d='';
+    for(let j=-1;j<=2;j++){
+      const xo=(j%2)?s/2:0,xb=((j+1)%2)?s/2:0;
+      const tx=i=>i*s+xo,bx=i=>i*s+xb,ty=j*H,by=(j+1)*H;
+      for(let i=-1;i<=2;i++){
+        const tris=xo===0
+          ?[[[tx(i),ty],[tx(i+1),ty],[bx(i),by]],[[bx(i),by],[bx(i+1),by],[tx(i+1),ty]]]
+          :[[[tx(i),ty],[tx(i+1),ty],[bx(i+1),by]],[[bx(i),by],[bx(i+1),by],[tx(i),ty]]];
+        for(const t of tris){
+          const g=[(t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3];
+          d+=L(t[0],t[1])+L(t[1],t[2])+L(t[2],t[0])+L(t[0],g)+L(t[1],g)+L(t[2],g);
+        }
+      }
+    }
+    return `<path d="${d}" stroke="${fg}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  }},
+  seigaiha:{n:'青海波',w:40,h:20,draw(fg,bg){
+    let o='';
+    for(const [x,y] of [[20,0],[0,10],[40,10],[20,20],[0,30],[40,30]])
+      for(const r of [20,15,10,5])o+=`<circle cx="${x}" cy="${y}" r="${r-0.8}" fill="${bg}" stroke="${fg}" stroke-width="1.6"/>`;
+    return o;
+  }},
+  shippo:{n:'七宝',w:24,h:24,draw(fg){
+    return [[0,0],[24,0],[0,24],[24,24],[12,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${fg}" stroke-width="1.6"/>`).join('');
+  }},
+  ichimatsu:{n:'市松',w:24,h:24,draw(fg){return `<rect width="12" height="12" fill="${fg}"/><rect x="12" y="12" width="12" height="12" fill="${fg}"/>`}},
+  yagasuri:{n:'矢絣',w:24,h:48,draw(fg){
+    const p=a=>`<polygon points="${a.map(q=>q.join(',')).join(' ')}" fill="${fg}"/>`;
+    return p([[0,0],[12,12],[12,36],[0,24]])+p([[24,24],[12,36],[12,60],[24,48]])+p([[24,-24],[12,-12],[12,12],[24,0]]);
+  }},
+  kikko:{n:'亀甲',w:36,h:12*R3,draw(fg){
+    const r=12,hex=(cx,cy,k)=>{let d='';for(let a=0;a<6;a++){const t=a*Math.PI/3;d+=(a?'L':'M')+f(cx+k*Math.cos(t))+' '+f(cy+k*Math.sin(t))}return d+'Z'};
+    let d='';
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+      for(const [cx,cy] of [[3*r*i,R3*r*j],[3*r*i+1.5*r,R3*r*j+R3*r/2]])d+=hex(cx,cy,r-1)+hex(cx,cy,r*0.62);
+    }
+    return `<path d="${d}" fill="none" stroke="${fg}" stroke-width="1.4" stroke-linejoin="round"/>`;
+  }},
+  uroko:{n:'鱗',w:24,h:12*R3,draw(fg){return `<polygon points="0,${f(12*R3)} 12,0 24,${f(12*R3)}" fill="${fg}"/>`}},
+  shima:{n:'縞',w:24,h:24,draw(fg){return `<rect x="2" width="7" height="24" fill="${fg}"/><rect x="13" width="2" height="24" fill="${fg}"/>`}},
+  muji:{n:'無地',w:24,h:24,draw(){return ''}}
+};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return (r*299+g*587+b*114)/255000};
+const patDef=(id,key,fg,bg,k)=>{const P=PATS[key];return `<pattern id="${id}" width="${f(P.w)}" height="${f(P.h)}" patternUnits="userSpaceOnUse" patternTransform="scale(${k})"><rect width="${f(P.w)}" height="${f(P.h)}" fill="${bg}"/>${P.draw(fg,bg)}</pattern>`};
+
+let S={pat:'asanoha',ground:'#165e83',fg:'#f3f3f2',obi:'#c53d43',scale:1,name:'さくら',msg:'はじめての着物で行きます！',days:['4/18']};
+
+const KIMONO='M120 30L90 34L24 50Q14 52 14 62L14 166Q14 182 30 182L92 182L90 330L210 330L208 182L270 182Q286 182 286 166L286 62Q286 52 276 50L210 34L180 30Q150 40 120 30Z';
+const FONT="'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif";
+
+function cardSVG(){
+  const {ground,fg,obi}=S,tint=mix(ground,'#ffffff',.82),edge=mix(ground,'#000000',.35);
+  const eri=lum(ground)>.75?mix(ground,'#000000',.45):fg===ground?mix(ground,'#000000',.3):fg;
+  const obiLine=lum(obi)>.6?mix(obi,'#000000',.4):mix(obi,'#ffffff',.55);
+  const msg=[...S.msg],l1=msg.slice(0,14).join(''),l2=msg.slice(14,28).join('');
+  const days=DAYS.filter(d=>S.days.includes(d[0])).map(d=>d[0]);
+  const chips=[PATS[S.pat].n,...days];
+  let cx=24;const chipSvg=chips.map((c,i)=>{const w=c.length*15+(i?6:22);const o=`<rect x="${cx}" y="532" width="${w}" height="30" rx="15" fill="${i?'#1c2d55':ground}"/><text x="${cx+w/2}" y="552.5" font-size="15" text-anchor="middle" fill="${i?'#fff':lum(ground)>.6?'#1b1f2a':'#fff'}" font-family="${FONT}">${esc(c)}</text>`;cx+=w+8;return o}).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+<defs>${patDef('kp',S.pat,fg,ground,S.scale)}
+<clipPath id="kc"><path d="${KIMONO}"/></clipPath>
+<linearGradient id="lit" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tint}"/><stop offset="1" stop-color="${mix(tint,'#ffffff',.5)}"/></linearGradient></defs>
+<rect width="400" height="600" rx="18" fill="#fffdf9"/>
+<rect x="12" y="12" width="376" height="378" rx="10" fill="url(#bgg)"/>
+<ellipse cx="200" cy="378" rx="96" ry="8" fill="#000" opacity=".12"/>
+<g transform="translate(50 38)">
+<path d="${KIMONO}" fill="url(#kp)"/>
+<g clip-path="url(#kc)">
+<rect width="300" height="340" fill="url(#lit)"/>
+<path d="M92 38L92 182M208 38L208 182" stroke="${edge}" stroke-width="1.5" opacity=".5"/>
+<polygon points="127,30 173,30 150,86" fill="#fbfaf5"/>
+<path d="M122 26L152 104" stroke="${eri}" stroke-width="12"/>
+<path d="M178 26L132 176" stroke="${eri}" stroke-width="12"/>
+<path d="M128 210L124 334" stroke="${edge}" stroke-width="2" opacity=".7"/>
+<rect x="86" y="150" width="128" height="58" fill="${obi}"/>
+<rect x="86" y="150" width="128" height="58" fill="url(#lit)"/>
+<path d="M86 160H214M86 198H214" stroke="${obiLine}" stroke-width="1.5" opacity=".8"/>
+<path d="M86 180H214" stroke="${eri}" stroke-width="4.5"/>
+</g>
+<path d="${KIMONO}" fill="none" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+</g>
+<text x="24" y="440" font-size="30" font-weight="700" fill="#1b1f2a" font-family="${FONT}">${esc(S.name||'ニックネーム')}</text>
+<text x="24" y="476" font-size="18" fill="#454a57" font-family="${FONT}">${esc(l1)}</text>
+<text x="24" y="502" font-size="18" fill="#454a57" font-family="${FONT}">${esc(l2)}</text>
+${chipSvg}
+<text x="376" y="586" font-size="11" text-anchor="end" fill="#9a9ca5" font-family="${FONT}" letter-spacing="1">KIMONO CARD 2027.4.17–19</text>
+</svg>`;
+}
+
+const $=i=>document.getElementById(i);
+function render(){
+  $('card').innerHTML=cardSVG();
+  $('pats').innerHTML=Object.entries(PATS).map(([k,P])=>`<button type="button" class="pat" data-k="${k}" aria-pressed="${S.pat===k}"><svg viewBox="0 0 60 60"><defs>${patDef('sw-'+k,k,S.fg,S.ground,0.7)}</defs><rect width="60" height="60" fill="url(#sw-${k})"/></svg>${P.n}</button>`).join('');
+  for(const key of ['ground','fg','obi']){
+    $('sw-'+key).innerHTML=COLORS.map(([n,h])=>`<button type="button" data-h="${h}" aria-label="${n}" title="${n}" aria-pressed="${S[key]===h}" style="background:${h}"></button>`).join('');
+    $('n-'+key).textContent=cname(S[key]);
+  }
+  $('days').innerHTML=DAYS.map(([k,t])=>`<button type="button" data-d="${k}" aria-pressed="${S.days.includes(k)}">${t}</button>`).join('');
+}
+function update(){render();save()}
+function save(){try{localStorage.setItem('kimono-card',JSON.stringify(S))}catch(e){}}
+
+$('pats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){S.pat=b.dataset.k;update()}});
+for(const key of ['ground','fg','obi'])$('sw-'+key).addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){S[key]=b.dataset.h;update()}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d];update()});
+$('scale').addEventListener('input',e=>{S.scale=+e.target.value;$('card').innerHTML=cardSVG();save()});
+$('name').addEventListener('input',e=>{S.name=e.target.value;$('card').innerHTML=cardSVG();save()});
+$('msg').addEventListener('input',e=>{S.msg=e.target.value;$('card').innerHTML=cardSVG();save()});
+$('rand').addEventListener('click',()=>{
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const keys=Object.keys(PATS).filter(k=>k!=='muji');
+  S.pat=pick(keys);S.ground=pick(COLORS)[1];
+  do{S.fg=pick(COLORS)[1]}while(Math.abs(lum(S.fg)-lum(S.ground))<.25);
+  do{S.obi=pick(COLORS)[1]}while(S.obi===S.ground);
+  S.scale=+(0.7+Math.random()*0.8).toFixed(2);$('scale').value=S.scale;update();
+});
+$('save').addEventListener('click',()=>{
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=800;c.height=1200;
+    c.getContext('2d').drawImage(img,0,0,800,1200);
+    const url=c.toDataURL('image/png');$('out').src=url;$('dl').href=url;$('dlg').showModal();
+  };
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cardSVG());
+});
+$('close').addEventListener('click',()=>$('dlg').close());
+
+function start(d){
+  if(d&&d.pat)S={...S,...d};
+  else{try{const v=JSON.parse(localStorage.getItem('kimono-card'));if(v&&v.pat)S={...S,...v}}catch(e){}}
+  $('scale').value=S.scale;$('name').value=S.name;$('msg').value=S.msg;
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
