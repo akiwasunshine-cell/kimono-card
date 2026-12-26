@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>きものカード</title>
-<meta name="claude:search" content="文様と色を選んで自分だけの着物をデザインし、名前とひとことを添えたカードを作るきせかえ風のツール。麻の葉・青海波・七宝・市松・矢絣・亀甲・鱗・縞の和柄をプログラムで描き、地色・柄色・帯の色を伝統色から選べる。できたカードは画像にして保存できる。">
+<meta name="claude:search" content="着物のきせかえでカードを作るツール。振袖・小紋・男性の着流しに袴や羽織を組み合わせ、地紋と重ね柄、縞や格子、半衿・帯・帯揚げ・帯締めの色柄を選べる。レースの袖、手袋、帽子、ブーツやスニーカー、バッグなど和洋ミックスの小物も合わせられ、和の色とくすみカラーから配色できる。できたカードは画像にして保存できる。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#10151f);--ink:light-dark(#1b1f2a,#ece9e3);--sub:light-dark(#5d6170,#a9adb8);--line:light-dark(#dcd8d0,#2a3242);--panel:light-dark(#ffffff,#171e2b);--ai:#1c2d55;--beni:#d23b4b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -14,27 +14,38 @@ body{background:var(--bg);color:var(--ink);font:16px/1.6 "Hiragino Sans","Hiragi
 header{background:var(--ai);color:#f3f1ec;padding:22px max(5vw,16px) 20px}
 h1{font:600 clamp(32px,6vw,46px)/1.05 "Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;margin:0 0 6px}
 header p{margin:0;color:#c9cfde}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:24px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
-@media(min-width:820px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#stage{position:sticky;top:16px}}
-#stage{display:flex;flex-direction:column;align-items:center;gap:14px}
-#card{width:100%;max-width:400px}
-#card svg{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:0 max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+#stage{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0;z-index:3;background:var(--bg);padding:12px 0 10px}
+#card{width:100%;display:flex;justify-content:center}
+#card svg{display:block;height:auto;width:min(100%,400px);max-height:42vh;width:auto;aspect-ratio:400/660;border-radius:14px;box-shadow:0 8px 24px rgb(0 0 0/.18)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;padding-top:24px}#stage{top:16px;padding:0}#card svg{max-height:none;width:min(100%,400px)}}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{min-height:46px;padding:0 22px;border-radius:999px;border:2px solid var(--ai);background:transparent;font-weight:700}
 .btn.main{background:var(--beni);border-color:var(--beni);color:#fff}
 :root:not([data-theme=light]) .btn:not(.main){border-color:light-dark(var(--ai),#8b9bc4)}
 :focus-visible{outline:3px solid var(--beni);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ai);border-color:var(--ai);color:#fff}
 section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 18px;margin-bottom:14px}
 h2{font:700 17px/1.3 inherit;margin:0 0 10px}
+h3{font-size:14px;color:var(--sub);margin:14px 0 6px;font-weight:700}
 .pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
-.pat{border:2px solid var(--line);border-radius:10px;background:transparent;padding:5px 5px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:14px}
+.pat{border:2px solid var(--line);border-radius:10px;background:transparent;padding:5px 5px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px}
 .pat svg{width:100%;aspect-ratio:1;border-radius:6px;display:block}
 .pat[aria-pressed=true]{border-color:var(--beni);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent}
+.opt[aria-pressed=true]{border-color:var(--beni);background:var(--beni);color:#fff}
+.tg{display:flex;flex-wrap:wrap;gap:8px}
+.tgt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border-radius:999px;border:2px solid var(--line);background:transparent}
+.tgt span{width:26px;height:26px;border-radius:50%;border:1px solid rgb(0 0 0/.2)}
+.tgt[aria-pressed=true]{border-color:var(--beni);font-weight:700}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
-.sw button{width:44px;height:44px;border-radius:50%;border:2px solid rgb(0 0 0/.12);position:relative}
+.sw button{width:44px;height:44px;border-radius:50%;border:2px solid rgb(0 0 0/.12)}
 .sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--beni)}
-.cname{color:var(--sub);font-size:14px;margin:8px 0 0}
+.cname{color:var(--sub);font-size:14px;margin:10px 0 0}
 label{display:block;font-weight:700;margin:10px 0 4px}
 input[type=text]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--beni);height:44px}
@@ -51,7 +62,7 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 #terms{max-width:min(94vw,680px);max-height:86vh;padding:0}
 #terms .in{padding:22px 22px 8px;overflow-y:auto}
 #terms h2{font-size:22px;margin:0 0 4px}
-#terms h3{font-size:16px;margin:22px 0 6px}
+#terms h3{font-size:16px;margin:22px 0 6px;color:inherit}
 #terms p,#terms li{font-size:15px;line-height:1.75}
 #terms ol,#terms ul{padding-left:1.4em;margin:6px 0}
 #terms .bar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px;display:flex;justify-content:center}
@@ -61,7 +72,7 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 <body>
 <header>
 <h1>きものカード</h1>
-<p>文様と色を選んで、あなたの着物をカードにしよう</p>
+<p>着物と小物を自由に合わせて、あなたのカードを作ろう</p>
 </header>
 <main>
 <div id="stage">
@@ -72,12 +83,9 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
   </div>
 </div>
 <div id="ctrl">
-  <section><h2>文様</h2><div class="pats" id="pats"></div></section>
-  <section><h2>地色</h2><div class="sw" id="sw-ground"></div><p class="cname" id="n-ground"></p></section>
-  <section><h2>柄の色</h2><div class="sw" id="sw-fg"></div><p class="cname" id="n-fg"></p></section>
-  <section><h2>帯の色</h2><div class="sw" id="sw-obi"></div><p class="cname" id="n-obi"></p></section>
-  <section><h2>柄の大きさ</h2><input type="range" id="scale" min="0.5" max="2" step="0.05" aria-label="柄の大きさ"></section>
-  <section>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="panel"></div>
+  <section id="cardTab" hidden>
     <h2>カードに書くこと</h2>
     <label for="name">ニックネーム</label>
     <input type="text" id="name" maxlength="12" autocomplete="off">
@@ -187,164 +195,304 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 </dialog>
 <script>
 {
-const COLORS=[
-  ['紅','#c53d43'],['朱','#eb6101'],['撫子','#eebbcb'],['灰桜','#e8d3d1'],['山吹','#f8b500'],['黄土','#c39143'],
-  ['萌黄','#aacf53'],['鶯','#928c36'],['若竹','#68be8d'],['浅葱','#00a3af'],['藍','#165e83'],['紺','#223a70'],
-  ['藤','#bbbcde'],['江戸紫','#745399'],['葡萄','#6c2735'],['弁柄','#8f2e14'],['利休鼠','#888e7e'],['墨','#343434'],
-  ['生成','#fbfaf5'],['白練','#f3f3f2']
+/* ---------- 色 ---------- */
+const PAL=[
+  ['和の色',[['紅','#c53d43'],['朱','#eb6101'],['撫子','#eebbcb'],['灰桜','#e8d3d1'],['山吹','#f8b500'],['黄土','#c39143'],['萌黄','#aacf53'],['鶯','#928c36'],['若竹','#68be8d'],['浅葱','#00a3af'],['藍','#165e83'],['紺','#223a70'],['藤','#bbbcde'],['江戸紫','#745399'],['葡萄','#6c2735'],['弁柄','#8f2e14'],['利休鼠','#888e7e'],['墨','#343434'],['生成','#fbfaf5'],['白練','#f3f3f2']]],
+  ['くすみカラー',[['ダスティピンク','#d4a5a5'],['スモーキーローズ','#b5838d'],['ラベンダーグレー','#a7a2b9'],['くすみブルー','#8ea4b8'],['セージ','#a3b18a'],['ミントグレー','#b5c7bd'],['ベージュ','#d8c3a5'],['グレージュ','#b9aea3'],['モカ','#8b6f5e'],['テラコッタ','#c06c4c'],['マスタード','#c9a43b'],['オリーブ','#7b7b4b']]],
+  ['モダンカラー',[['ブラック','#1a1a1a'],['ホワイト','#ffffff'],['ワイン','#7b1e3a'],['ネイビー','#1f2f4f'],['ビビッドピンク','#e4407a'],['ターコイズ','#1fb5b0'],['レモン','#f2e15c'],['シルバー','#c0c4c8'],['ゴールド','#c8a24a'],['チョコ','#4e342e']]]
 ];
-const cname=h=>(COLORS.find(c=>c[1]===h)||['',''])[0];
+const ALL=PAL.flatMap(g=>g[1]);
+const cname=h=>(ALL.find(c=>c[1]===h)||['',''])[0];
 const DAYS=[['4/17','4/17（土）'],['4/18','4/18（日）'],['4/19','4/19（月）']];
-const R3=Math.sqrt(3);
-const f=n=>+n.toFixed(2);
-const L=(a,b)=>`M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}`;
 
-/* 文様: 1タイル分の SVG を返す。w,h はタイルの大きさ */
-const PATS={
-  asanoha:{n:'麻の葉',w:24,h:24*R3,draw(fg){
+/* ---------- 小さな道具 ---------- */
+const R3=Math.sqrt(3);
+const f=n=>+(+n).toFixed(2);
+const L=(a,b)=>`M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return (r*299+g*587+b*114)/255000};
+const dark=h=>mix(h,'#000000',.32);
+const R=(x,y,w,h,c,o)=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${c}"${o?` opacity="${o}"`:''}/>`;
+
+/* ---------- 地紋（1タイル分を描く） ---------- */
+const GROUPS=['文様','縞','格子・洋柄'];
+const BASE={
+  muji:{g:0,n:'無地',w:24,h:24,d:()=>''},
+  asanoha:{g:0,n:'麻の葉',w:24,h:24*R3,d:fg=>{
     const s=24,H=s*R3/2;let d='';
     for(let j=-1;j<=2;j++){
-      const xo=(j%2)?s/2:0,xb=((j+1)%2)?s/2:0;
-      const tx=i=>i*s+xo,bx=i=>i*s+xb,ty=j*H,by=(j+1)*H;
+      const xo=(j%2)?s/2:0,xb=((j+1)%2)?s/2:0,tx=i=>i*s+xo,bx=i=>i*s+xb,ty=j*H,by=(j+1)*H;
       for(let i=-1;i<=2;i++){
         const tris=xo===0
           ?[[[tx(i),ty],[tx(i+1),ty],[bx(i),by]],[[bx(i),by],[bx(i+1),by],[tx(i+1),ty]]]
           :[[[tx(i),ty],[tx(i+1),ty],[bx(i+1),by]],[[bx(i),by],[bx(i+1),by],[tx(i),ty]]];
-        for(const t of tris){
-          const g=[(t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3];
-          d+=L(t[0],t[1])+L(t[1],t[2])+L(t[2],t[0])+L(t[0],g)+L(t[1],g)+L(t[2],g);
-        }
+        for(const t of tris){const g=[(t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3];d+=L(t[0],t[1])+L(t[1],t[2])+L(t[2],t[0])+L(t[0],g)+L(t[1],g)+L(t[2],g)}
       }
     }
     return `<path d="${d}" stroke="${fg}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
   }},
-  seigaiha:{n:'青海波',w:40,h:20,draw(fg,bg){
-    let o='';
-    for(const [x,y] of [[20,0],[0,10],[40,10],[20,20],[0,30],[40,30]])
-      for(const r of [20,15,10,5])o+=`<circle cx="${x}" cy="${y}" r="${r-0.8}" fill="${bg}" stroke="${fg}" stroke-width="1.6"/>`;
-    return o;
-  }},
-  shippo:{n:'七宝',w:24,h:24,draw(fg){
-    return [[0,0],[24,0],[0,24],[24,24],[12,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${fg}" stroke-width="1.6"/>`).join('');
-  }},
-  ichimatsu:{n:'市松',w:24,h:24,draw(fg){return `<rect width="12" height="12" fill="${fg}"/><rect x="12" y="12" width="12" height="12" fill="${fg}"/>`}},
-  yagasuri:{n:'矢絣',w:24,h:48,draw(fg){
-    const p=a=>`<polygon points="${a.map(q=>q.join(',')).join(' ')}" fill="${fg}"/>`;
-    return p([[0,0],[12,12],[12,36],[0,24]])+p([[24,24],[12,36],[12,60],[24,48]])+p([[24,-24],[12,-12],[12,12],[24,0]]);
-  }},
-  kikko:{n:'亀甲',w:36,h:12*R3,draw(fg){
+  seigaiha:{g:0,n:'青海波',w:40,h:20,d:(fg,bg)=>{let o='';for(const [x,y] of [[20,0],[0,10],[40,10],[20,20],[0,30],[40,30]])for(const r of [20,15,10,5])o+=`<circle cx="${x}" cy="${y}" r="${r-0.8}" fill="${bg}" stroke="${fg}" stroke-width="1.6"/>`;return o}},
+  shippo:{g:0,n:'七宝',w:24,h:24,d:fg=>[[0,0],[24,0],[0,24],[24,24],[12,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${fg}" stroke-width="1.6"/>`).join('')},
+  yagasuri:{g:0,n:'矢絣',w:24,h:48,d:fg=>{const p=a=>`<polygon points="${a.map(q=>q.join(',')).join(' ')}" fill="${fg}"/>`;return p([[0,0],[12,12],[12,36],[0,24]])+p([[24,24],[12,36],[12,60],[24,48]])+p([[24,-24],[12,-12],[12,12],[24,0]])}},
+  kikko:{g:0,n:'亀甲',w:36,h:12*R3,d:fg=>{
     const r=12,hex=(cx,cy,k)=>{let d='';for(let a=0;a<6;a++){const t=a*Math.PI/3;d+=(a?'L':'M')+f(cx+k*Math.cos(t))+' '+f(cy+k*Math.sin(t))}return d+'Z'};
-    let d='';
-    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
-      for(const [cx,cy] of [[3*r*i,R3*r*j],[3*r*i+1.5*r,R3*r*j+R3*r/2]])d+=hex(cx,cy,r-1)+hex(cx,cy,r*0.62);
-    }
+    let d='';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const [cx,cy] of [[3*r*i,R3*r*j],[3*r*i+1.5*r,R3*r*j+R3*r/2]])d+=hex(cx,cy,r-1)+hex(cx,cy,r*0.62);
     return `<path d="${d}" fill="none" stroke="${fg}" stroke-width="1.4" stroke-linejoin="round"/>`;
   }},
-  uroko:{n:'鱗',w:24,h:12*R3,draw(fg){return `<polygon points="0,${f(12*R3)} 12,0 24,${f(12*R3)}" fill="${fg}"/>`}},
-  shima:{n:'縞',w:24,h:24,draw(fg){return `<rect x="2" width="7" height="24" fill="${fg}"/><rect x="13" width="2" height="24" fill="${fg}"/>`}},
-  muji:{n:'無地',w:24,h:24,draw(){return ''}}
+  uroko:{g:0,n:'鱗',w:24,h:12*R3,d:fg=>`<polygon points="0,${f(12*R3)} 12,0 24,${f(12*R3)}" fill="${fg}"/>`},
+  hishi:{g:0,n:'菱',w:24,h:16,d:fg=>`<path d="M12 0L24 8L12 16L0 8Z" fill="none" stroke="${fg}" stroke-width="1.3"/><path d="M12 4.5L17 8L12 11.5L7 8Z" fill="${fg}"/>`},
+  kagome:{g:0,n:'籠目',w:24,h:24*R3,d:fg=>{
+    const h=24*R3;let d='';for(const y of [0,h/2,h])d+=`M-4 ${f(y)}H28`;
+    for(let c=-48;c<=48;c+=24){d+=L([c-5/R3,-5],[c+(h+5)/R3,h+5])+L([c+12+5/R3,-5],[c+12-(h+5)/R3,h+5])}
+    return `<path d="${d}" stroke="${fg}" stroke-width="1.5" fill="none"/>`;
+  }},
+  kanoko:{g:0,n:'鹿の子',w:16,h:16,d:(fg,bg)=>[[0,0],[8,8]].map(([x,y])=>`<rect x="${x+1.5}" y="${y+1.5}" width="5" height="5" rx="1.2" fill="${fg}"/><circle cx="${x+4}" cy="${y+4}" r="1" fill="${bg}"/>`).join('')},
+  bou:{g:1,n:'棒縞',w:20,h:20,d:fg=>R(0,0,10,20,fg)},
+  komochi:{g:1,n:'子持ち縞',w:28,h:20,d:fg=>R(2,0,10,20,fg)+R(16,0,2,20,fg)},
+  mansuji:{g:1,n:'万筋',w:6,h:6,d:fg=>R(0,0,2,6,fg)},
+  taki:{g:1,n:'滝縞',w:40,h:20,d:fg=>R(0,0,8,20,fg)+R(11,0,5,20,fg)+R(19,0,3,20,fg)+R(25,0,1.5,20,fg)},
+  yoroke:{g:1,n:'よろけ縞',w:16,h:40,d:fg=>`<path d="M8 0Q14 10 8 20Q2 30 8 40" stroke="${fg}" stroke-width="4" fill="none"/>`},
+  border:{g:1,n:'ボーダー',w:20,h:20,d:fg=>R(0,0,20,10,fg)},
+  ichimatsu:{g:2,n:'市松',w:24,h:24,d:fg=>R(0,0,12,12,fg)+R(12,12,12,12,fg)},
+  benkei:{g:2,n:'弁慶格子',w:24,h:24,d:fg=>R(0,0,12,24,fg,.55)+R(0,0,24,12,fg,.55)},
+  gingham:{g:2,n:'ギンガム',w:12,h:12,d:fg=>R(0,0,6,12,fg,.45)+R(0,0,12,6,fg,.45)},
+  hoso:{g:2,n:'細格子',w:20,h:20,d:fg=>R(0,0,1.3,20,fg)+R(0,0,20,1.3,fg)},
+  okina:{g:2,n:'翁格子',w:48,h:48,d:fg=>R(0,0,5,48,fg)+R(0,0,48,5,fg)+[17,29,41].map(v=>R(v,0,1,48,fg)+R(0,v,48,1,fg)).join('')},
+  misuji:{g:2,n:'三筋格子',w:32,h:32,d:fg=>[0,3,6].map(v=>R(v,0,1.1,32,fg)+R(0,v,32,1.1,fg)).join('')},
+  tartan:{g:2,n:'タータン',w:48,h:48,d:fg=>R(0,0,16,48,fg,.45)+R(0,0,48,16,fg,.45)+R(26,0,2,48,fg)+R(0,26,48,2,fg)+R(36,0,1,48,fg,.7)+R(0,36,48,1,fg,.7)},
+  chidori:{g:2,n:'千鳥格子',w:16,h:16,d:fg=>`<path d="M0 0H8L16 8V16H8L0 8Z" fill="${fg}"/>`},
+  argyle:{g:2,n:'アーガイル',w:24,h:32,d:fg=>`<path d="M12 0L24 16L12 32L0 16Z" fill="${fg}" opacity=".5"/><path d="M0 0L24 32M24 0L0 32" stroke="${fg}" stroke-width=".9" stroke-dasharray="2 2"/>`},
+  dot:{g:2,n:'ドット',w:16,h:16,d:fg=>`<circle cx="4" cy="4" r="2.2" fill="${fg}"/><circle cx="12" cy="12" r="2.2" fill="${fg}"/>`}
 };
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-const lum=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return (r*299+g*587+b*114)/255000};
-const patDef=(id,key,fg,bg,k)=>{const P=PATS[key];return `<pattern id="${id}" width="${f(P.w)}" height="${f(P.h)}" patternUnits="userSpaceOnUse" patternTransform="scale(${k})"><rect width="${f(P.w)}" height="${f(P.h)}" fill="${bg}"/>${P.draw(fg,bg)}</pattern>`};
+/* ---------- 重ね柄（地紋の上に散らす模様） ---------- */
+const MOTIF={
+  sakura:{n:'桜',m:(c,b)=>[0,1,2,3,4].map(i=>`<g transform="rotate(${i*72})"><ellipse cy="-7" rx="5" ry="7.5" fill="${c}"/><circle cy="-14.6" r="2" fill="${b}"/></g>`).join('')+`<circle r="2.2" fill="${b}"/>`},
+  ume:{n:'梅',m:(c,b)=>[0,1,2,3,4].map(i=>`<circle cx="${f(6.5*Math.sin(i*1.2566))}" cy="${f(-6.5*Math.cos(i*1.2566))}" r="5.6" fill="${c}"/>`).join('')+`<circle r="2.6" fill="${b}"/>`},
+  yukiwa:{n:'雪輪',m:c=>[0,1,2,3,4,5].map(i=>`<circle cx="${f(9*Math.sin(i*1.0472))}" cy="${f(-9*Math.cos(i*1.0472))}" r="5" fill="${c}"/>`).join('')+`<circle r="9.5" fill="${c}"/>`},
+  kiku:{n:'菊',m:(c,b)=>Array.from({length:16},(_,i)=>`<ellipse cy="-7.5" rx="2.3" ry="6" fill="${c}" transform="rotate(${i*22.5})"/>`).join('')+`<circle r="3.6" fill="${c}" stroke="${b}" stroke-width="1"/>`},
+  chou:{n:'蝶',m:(c,b)=>`<g fill="${c}" stroke="${b}" stroke-width="1"><ellipse cx="-6.5" cy="-4" rx="6.5" ry="5.5" transform="rotate(-25 -6.5 -4)"/><ellipse cx="6.5" cy="-4" rx="6.5" ry="5.5" transform="rotate(25 6.5 -4)"/><ellipse cx="-5" cy="5" rx="4.2" ry="3.6"/><ellipse cx="5" cy="5" rx="4.2" ry="3.6"/></g><ellipse rx="1.6" ry="8" fill="${c}"/><path d="M-1 -8Q-4 -14 -6 -14M1 -8Q4 -14 6 -14" stroke="${c}" stroke-width="1" fill="none"/>`},
+  mizutama:{n:'水玉',m:c=>`<circle r="10" fill="${c}"/>`},
+  hoshi:{n:'星',m:c=>`<polygon points="${Array.from({length:10},(_,i)=>{const r=i%2?5:12,a=i*Math.PI/5;return f(r*Math.sin(a))+','+f(-r*Math.cos(a))}).join(' ')}" fill="${c}"/>`},
+  heart:{n:'ハート',m:c=>`<path d="M0 10C-14 0-10-12 0-5C10-12 14 0 0 10Z" fill="${c}"/>`},
+  bara:{n:'薔薇',m:(c,b)=>`<circle r="11.5" fill="${c}"/><path d="M0 0a2 2 0 1 1 3 1a4 4 0 1 1-7-2a6.5 6.5 0 1 1 11 4a8.5 8.5 0 0 1-12 3" stroke="${b}" stroke-width="1.4" fill="none"/>`},
+  ribbon:{n:'リボン',m:c=>`<g fill="${c}"><path d="M0 0L-12-7V7Z"/><path d="M0 0L12-7V7Z"/><path d="M-1 1L-7 12H-3L0 4Z"/><path d="M1 1L7 12H3L0 4Z"/><circle r="2.8"/></g>`}
+};
+const OV={none:{n:'なし',w:80,h:80,t:1,d:()=>''}};
+for(const [k,M] of Object.entries(MOTIF))OV[k]={n:M.n,w:80,h:80,t:1,d:(c,b)=>[[22,24,1,0],[60,62,.8,35],[63,19,.55,-20]].map(([x,y,s,r])=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${M.m(c,b)}</g>`).join('')};
 
-let S={pat:'asanoha',ground:'#165e83',fg:'#f3f3f2',obi:'#c53d43',scale:1,name:'さくら',msg:'はじめての着物で行きます！',days:['4/18']};
+/* ---------- 半衿の柄 ---------- */
+const ERI={
+  muji:{n:'無地',w:10,h:10,d:()=>''},
+  dot:{n:'水玉',w:10,h:10,d:fg=>`<circle cx="5" cy="5" r="1.6" fill="${fg}"/>`},
+  lace:{n:'レース',w:12,h:12,d:fg=>`<circle cx="6" cy="6" r="3.4" stroke="${fg}" stroke-width=".9" fill="none"/>`+[[0,0],[12,0],[0,12],[12,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="${fg}"/>`).join('')},
+  koshi:{n:'格子',w:8,h:8,d:fg=>R(0,0,.9,8,fg)+R(0,0,8,.9,fg)}
+};
+const patDef=(id,P,fg,bg,k)=>`<pattern id="${id}" width="${f(P.w)}" height="${f(P.h)}" patternUnits="userSpaceOnUse" patternTransform="scale(${k})">${P.t?'':R(0,0,P.w,P.h,bg)}${P.d(fg,bg)}</pattern>`;
 
-const KIMONO='M120 30L90 34L24 50Q14 52 14 62L14 166Q14 182 30 182L92 182L90 330L210 330L208 182L270 182Q286 182 286 166L286 62Q286 52 276 50L210 34L180 30Q150 40 120 30Z';
+/* ---------- 選べるもの ---------- */
+const FORMS=[['furisode','振袖'],['komon','小紋'],['kinagashi','着流し（男性）']];
+const SHOES=[['zori','草履'],['geta','下駄'],['boots','ブーツ'],['heel','ヒールブーツ'],['sneaker','スニーカー']];
+const HATS=[['none','なし'],['beret','ベレー帽'],['fedora','中折れ帽'],['wide','つば広帽']];
+const BAGS=[['none','なし'],['kinchaku','巾着'],['kago','かごバッグ'],['hand','ハンドバッグ']];
+const YN=[[false,'なし'],[true,'あり']];
+const nm=(list,v)=>(list.find(x=>x[0]===v)||['',''])[1];
+
+const DEF={form:'komon',hakama:false,haori:false,base:'asanoha',ov:'sakura',bs:1,os:1,eriPat:'muji',obiPat:'muji',haoriPat:'muji',
+  lace:false,glove:false,hat:'none',shoe:'zori',bag:'none',name:'さくら',msg:'はじめての着物で行きます！',days:['4/18'],
+  c:{ground:'#165e83',base:'#f3f3f2',ov:'#eebbcb',eri:'#fbfaf5',obi:'#c53d43',obiP:'#c8a24a',age:'#eebbcb',jime:'#f8b500',haori:'#343434',haoriP:'#888e7e',hakama:'#6c2735',bg:'#e8d3d1',lace:'#ffffff',glove:'#ffffff',hat:'#1a1a1a',shoe:'#8f2e14',bag:'#c39143'}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S=clone(DEF);
+
+/* ---------- 人形（顔のないマネキン）と着物 ---------- */
+const sleeve=form=>form==='furisode'?[300,22]:form==='kinagashi'?[172,5]:[182,16];
+const sil=form=>{const [sb,r]=sleeve(form);return `M120 30L90 34L24 50Q14 52 14 62L14 ${sb-r}Q14 ${sb} ${14+r} ${sb}L92 ${sb}L90 330L210 330L208 ${sb}L${286-r} ${sb}Q286 ${sb} 286 ${sb-r}L286 62Q286 52 276 50L210 34L180 30Q150 40 120 30Z`};
+const HY=252;
+const haoriPath=form=>{const [sb,r]=sleeve(form);return `M120 30L90 34L24 50Q14 52 14 62L14 ${sb-r}Q14 ${sb} ${14+r} ${sb}L92 ${sb}L91 ${HY}L113 ${HY}L126 33ZM180 30L210 34L276 50Q286 52 286 62L286 ${sb-r}Q286 ${sb} ${286-r} ${sb}L208 ${sb}L209 ${HY}L187 ${HY}L174 33Z`};
+
+function foot(x){
+  const s=S.c.shoe,sd=dark(s),tabi=`<path d="M${x-8} 345Q${x-8} 330 ${x} 330Q${x+8} 330 ${x+8} 345Z" fill="#fbfaf5" stroke="#cfc8bb"/>`,hanao=`<path d="M${x-6} 345L${x} 337L${x+6} 345" fill="none" stroke="${s}" stroke-width="2.6" stroke-linecap="round"/>`;
+  switch(S.shoe){
+    case 'zori':return tabi+`<rect x="${x-10}" y="344" width="20" height="7" rx="3" fill="${s}" stroke="${sd}" stroke-width=".8"/>`+hanao;
+    case 'geta':return tabi+`<rect x="${x-10}" y="344" width="20" height="5" rx="1.5" fill="#c9a06b" stroke="#9c7647" stroke-width=".8"/>${R(x-8,349,4,7,'#9c7647')}${R(x+4,349,4,7,'#9c7647')}`+hanao;
+    case 'boots':return `<path d="M${x-8} 326V345Q${x-9} 353 ${x} 353Q${x+9} 353 ${x+8} 345V326Z" fill="${s}" stroke="${sd}"/><path d="M${x-9} 351H${x+9}" stroke="${sd}" stroke-width="2.5"/><path d="M${x-3} 331L${x+3} 334M${x+3} 331L${x-3} 334M${x-3} 336L${x+3} 339M${x+3} 336L${x-3} 339M${x-3} 341L${x+3} 344M${x+3} 341L${x-3} 344" stroke="${mix(s,'#ffffff',.5)}" stroke-width="1"/>`;
+    case 'heel':return `<rect x="${x<150?x-10:x+7}" y="345" width="3" height="11" fill="${sd}"/><path d="M${x-7} 326V344Q${x-6} 351 ${x} 355Q${x+6} 351 ${x+7} 344V326Z" fill="${s}" stroke="${sd}"/><path d="M${x-3} 331L${x+3} 334M${x+3} 331L${x-3} 334M${x-3} 336L${x+3} 339M${x+3} 336L${x-3} 339" stroke="${mix(s,'#ffffff',.5)}" stroke-width="1"/>`;
+    case 'sneaker':return `<path d="M${x-9} 340Q${x-9} 330 ${x} 330Q${x+9} 330 ${x+9} 340L${x+10} 348H${x-10}Z" fill="${s}" stroke="${sd}"/><rect x="${x-10.5}" y="347" width="21" height="6" rx="2.5" fill="#ffffff" stroke="#c8c8c8"/><path d="M${x-4} 335H${x+4}M${x-4} 339H${x+4}M${x-4} 343H${x+4}" stroke="${lum(s)>.6?'#8a8a8a':'#ffffff'}" stroke-width="1.2"/>`;
+  }
+  return '';
+}
+function hat(){
+  const h=S.c.hat,hd=dark(h),band=mix(h,lum(h)>.5?'#000000':'#ffffff',.35);
+  if(S.hat==='beret')return `<ellipse cx="148" cy="-21" rx="28" ry="11" transform="rotate(-8 148 -21)" fill="${h}" stroke="${hd}"/><circle cx="151" cy="-32" r="2.5" fill="${hd}"/>`;
+  if(S.hat==='fedora')return `<ellipse cx="150" cy="-13" rx="38" ry="6" fill="${h}" stroke="${hd}"/><path d="M129 -13L132 -40Q150 -47 168 -40L171 -13Z" fill="${h}" stroke="${hd}"/>${R(130,-20,40,6,band)}`;
+  if(S.hat==='wide')return `<ellipse cx="150" cy="-12" rx="54" ry="9" fill="${h}" stroke="${hd}"/><path d="M130 -12Q129 -42 150 -42Q171 -42 170 -12Z" fill="${h}" stroke="${hd}"/>${R(130,-19,40,6,band)}`;
+  return '';
+}
+function bag(){
+  const b=S.c.bag,bd=dark(b);
+  if(S.bag==='kinchaku')return `<path d="M290 92Q297 104 290 120M302 92Q295 104 302 120" stroke="${bd}" stroke-width="1.6" fill="none"/><path d="M286 120Q279 152 296 155Q313 152 306 120Z" fill="${b}" stroke="${bd}"/><path d="M284 120Q296 112 308 120L306 125Q296 118 286 125Z" fill="${mix(b,'#ffffff',.3)}" stroke="${bd}" stroke-width=".8"/>`;
+  if(S.bag==='kago')return `<path d="M284 118Q296 78 308 118" stroke="${bd}" stroke-width="3" fill="none"/><path d="M280 118H312L308 152H284Z" fill="${b}" stroke="${bd}"/><path d="M281 125H311M282 132H310M283 139H309M283.5 146H308.5M288 118V152M296 118V152M304 118V152" stroke="${bd}" stroke-width=".8" opacity=".7"/>`;
+  if(S.bag==='hand')return `<path d="M286 116Q296 88 306 116" stroke="${bd}" stroke-width="2.5" fill="none"/><rect x="280" y="116" width="32" height="30" rx="4" fill="${b}" stroke="${bd}"/><path d="M280 121Q296 135 312 121V120Q312 116 308 116H284Q280 116 280 120Z" fill="${mix(b,'#000000',.15)}"/><circle cx="296" cy="128" r="2" fill="#c8a24a"/>`;
+  return '';
+}
+function figure(){
+  const c=S.c,men=S.form==='kinagashi',hem=S.hakama?340:330,[sb]=sleeve(S.form),SIL=sil(S.form);
+  const edge=dark(c.ground),kc=mix(c.ground,lum(c.ground)>.5?'#000000':'#ffffff',.2);
+  const sk='#efe3d3',ske='#c9b497',hf=S.glove?c.glove:sk,he=S.glove?dark(c.glove):ske;
+  const obl=lum(c.obi)>.6?dark(c.obi):mix(c.obi,'#ffffff',.5);
+  let o=`<ellipse cx="5" cy="92" rx="9" ry="6.5" transform="rotate(-25 5 92)" fill="${hf}" stroke="${he}"/><ellipse cx="295" cy="92" rx="9" ry="6.5" transform="rotate(25 295 92)" fill="${hf}" stroke="${he}"/>`;
+  if(S.glove&&lum(c.glove)>.6)o+=`<g fill="${he}" opacity=".6"><circle cx="3" cy="91" r="1"/><circle cx="7" cy="94" r="1"/><circle cx="297" cy="91" r="1"/><circle cx="293" cy="94" r="1"/></g>`;
+  o+=`<g transform="translate(0 ${hem-330})">${foot(138)}${foot(162)}</g>`;
+  o+=`${R(143,10,14,26,sk)}<ellipse cx="150" cy="-2" rx="21" ry="25" fill="${sk}" stroke="${ske}"/>`;
+  o+=`<path d="${SIL}" fill="url(#kb)"/>${S.ov!=='none'?`<path d="${SIL}" fill="url(#ko)"/>`:''}`;
+  const obi=men
+    ?`${R(86,198,128,18,'url(#ob)')}${R(86,198,128,18,'url(#lit)')}<path d="M86 202H214M86 212H214" stroke="${obl}" stroke-width="1" opacity=".7"/>`
+    :`${R(86,155,128,53,'url(#ob)')}${R(86,155,128,53,'url(#lit)')}<path d="M86 164H214M86 199H214" stroke="${obl}" stroke-width="1.2" opacity=".7"/><path d="M86 151Q150 141 214 151V157Q150 148 86 157Z" fill="${c.age}" stroke="${dark(c.age)}" stroke-width=".6"/><path d="M86 182H214" stroke="${c.jime}" stroke-width="4.5"/><rect x="144" y="177" width="12" height="10" rx="3" fill="${c.jime}" stroke="${dark(c.jime)}" stroke-width=".8"/>`;
+  o+=`<g clip-path="url(#kc)">${R(0,0,300,340,'url(#lit)')}<path d="M92 38V${sb}M208 38V${sb}" stroke="${edge}" stroke-width="1.5" opacity=".5"/><polygon points="127,30 173,30 150,86" fill="url(#ep)"/><path d="M122 26L152 104" stroke="${kc}" stroke-width="12"/><path d="M178 26L132 176" stroke="${kc}" stroke-width="12"/><path d="M128 210L124 334" stroke="${edge}" stroke-width="2" opacity=".7"/>${obi}</g><path d="${SIL}" fill="none" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>`;
+  if(S.hakama){
+    const yt=men?194:172,hb=340,hk=c.hakama,hd=dark(hk),P=`M84 ${yt}L216 ${yt}L236 ${hb}L64 ${hb}Z`;
+    o+=`<path d="${P}" fill="${hk}" stroke="${hd}" stroke-width="1.5" stroke-linejoin="round"/><path d="${P}" fill="url(#lit)"/><path d="M108 ${yt+14}L96 ${hb}M128 ${yt+14}L122 ${hb}M150 ${yt+60}V${hb}M172 ${yt+14}L178 ${hb}M192 ${yt+14}L204 ${hb}" stroke="${hd}" stroke-width="1.3" fill="none"/><path d="M84 ${yt+4}H216" stroke="${hd}" stroke-width="3"/>${men?`<path d="M118 ${yt+4}L150 ${yt+16}L182 ${yt+4}" stroke="${hd}" stroke-width="2.5" fill="none"/>`:''}`;
+  }
+  if(S.haori){
+    const hp=haoriPath(S.form),hd=dark(c.haori);
+    o+=`<path d="${hp}" fill="url(#hb)"/><g clip-path="url(#hcl)">${R(0,0,300,340,'url(#lit)')}<path d="M92 38V${sb}M208 38V${sb}" stroke="${hd}" stroke-width="1.5" opacity=".5"/></g><path d="${hp}" fill="none" stroke="${hd}" stroke-width="2" stroke-linejoin="round"/><path d="M113 ${HY}L126 33Q150 24 174 33L187 ${HY}" fill="none" stroke="${mix(c.haori,lum(c.haori)>.5?'#000000':'#ffffff',.2)}" stroke-width="9"/><path d="M119 150L144 153M181 150L156 153" stroke="${c.jime}" stroke-width="2.2"/><circle cx="146" cy="153" r="3.6" fill="${c.jime}"/><circle cx="154" cy="153" r="3.6" fill="${c.jime}"/>`;
+  }
+  if(S.lace){
+    const ld=dark(c.lace);let fr='',ho='';
+    for(let y=56;y<=112;y+=7){fr+=`<circle cx="12" cy="${y}" r="4.6"/><circle cx="288" cy="${y}" r="4.6"/>`;ho+=`<circle cx="10.5" cy="${y}" r="1.2"/><circle cx="289.5" cy="${y}" r="1.2"/>`}
+    o+=`<g fill="${c.lace}" stroke="${ld}" stroke-width=".6">${fr}</g><g fill="${ld}" opacity=".6">${ho}</g>`;
+  }
+  return o+hat()+bag();
+}
+
 const FONT="'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif";
-
 function cardSVG(){
-  const {ground,fg,obi}=S,tint=mix(ground,'#ffffff',.82),edge=mix(ground,'#000000',.35);
-  const eri=lum(ground)>.75?mix(ground,'#000000',.45):fg===ground?mix(ground,'#000000',.3):fg;
-  const obiLine=lum(obi)>.6?mix(obi,'#000000',.4):mix(obi,'#ffffff',.55);
+  const c=S.c,eriFg=lum(c.eri)>.6?mix(c.eri,'#000000',.25):mix(c.eri,'#ffffff',.5);
   const msg=[...S.msg],l1=msg.slice(0,14).join(''),l2=msg.slice(14,28).join('');
-  const days=DAYS.filter(d=>S.days.includes(d[0])).map(d=>d[0]);
-  const chips=[PATS[S.pat].n,...days];
-  let cx=24;const chipSvg=chips.map((c,i)=>{const w=c.length*15+(i?6:22);const o=`<rect x="${cx}" y="532" width="${w}" height="30" rx="15" fill="${i?'#1c2d55':ground}"/><text x="${cx+w/2}" y="552.5" font-size="15" text-anchor="middle" fill="${i?'#fff':lum(ground)>.6?'#1b1f2a':'#fff'}" font-family="${FONT}">${esc(c)}</text>`;cx+=w+8;return o}).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
-<defs>${patDef('kp',S.pat,fg,ground,S.scale)}
-<clipPath id="kc"><path d="${KIMONO}"/></clipPath>
+  const kind=nm(FORMS,S.form).replace('（男性）','')+(S.hakama?'・袴':'')+(S.haori?'・羽織':'');
+  const pat=BASE[S.base].n+(S.ov!=='none'?' × '+OV[S.ov].n:'');
+  let cx=24;const chips=DAYS.filter(d=>S.days.includes(d[0])).map(([d])=>{const w=66,o=`<rect x="${cx}" y="580" width="${w}" height="30" rx="15" fill="#1c2d55"/><text x="${cx+w/2}" y="600.5" font-size="15" text-anchor="middle" fill="#fff" font-family="${FONT}">${d}</text>`;cx+=w+8;return o}).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 660" width="400" height="660">
+<defs>${patDef('kb',BASE[S.base],c.base,c.ground,S.bs)}${S.ov!=='none'?patDef('ko',OV[S.ov],c.ov,c.ground,S.os):''}${patDef('ob',BASE[S.obiPat],c.obiP,c.obi,.8)}${S.haori?patDef('hb',BASE[S.haoriPat],c.haoriP,c.haori,S.bs):''}${patDef('ep',ERI[S.eriPat],eriFg,c.eri,1)}
+<clipPath id="kc"><path d="${sil(S.form)}"/></clipPath><clipPath id="hcl"><path d="${haoriPath(S.form)}"/></clipPath>
 <linearGradient id="lit" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
-<linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tint}"/><stop offset="1" stop-color="${mix(tint,'#ffffff',.5)}"/></linearGradient></defs>
-<rect width="400" height="600" rx="18" fill="#fffdf9"/>
-<rect x="12" y="12" width="376" height="378" rx="10" fill="url(#bgg)"/>
-<ellipse cx="200" cy="378" rx="96" ry="8" fill="#000" opacity=".12"/>
-<g transform="translate(50 38)">
-<path d="${KIMONO}" fill="url(#kp)"/>
-<g clip-path="url(#kc)">
-<rect width="300" height="340" fill="url(#lit)"/>
-<path d="M92 38L92 182M208 38L208 182" stroke="${edge}" stroke-width="1.5" opacity=".5"/>
-<polygon points="127,30 173,30 150,86" fill="#fbfaf5"/>
-<path d="M122 26L152 104" stroke="${eri}" stroke-width="12"/>
-<path d="M178 26L132 176" stroke="${eri}" stroke-width="12"/>
-<path d="M128 210L124 334" stroke="${edge}" stroke-width="2" opacity=".7"/>
-<rect x="86" y="150" width="128" height="58" fill="${obi}"/>
-<rect x="86" y="150" width="128" height="58" fill="url(#lit)"/>
-<path d="M86 160H214M86 198H214" stroke="${obiLine}" stroke-width="1.5" opacity=".8"/>
-<path d="M86 180H214" stroke="${eri}" stroke-width="4.5"/>
-</g>
-<path d="${KIMONO}" fill="none" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
-</g>
-<text x="24" y="440" font-size="30" font-weight="700" fill="#1b1f2a" font-family="${FONT}">${esc(S.name||'ニックネーム')}</text>
-<text x="24" y="476" font-size="18" fill="#454a57" font-family="${FONT}">${esc(l1)}</text>
-<text x="24" y="502" font-size="18" fill="#454a57" font-family="${FONT}">${esc(l2)}</text>
-${chipSvg}
-<text x="376" y="586" font-size="11" text-anchor="end" fill="#9a9ca5" font-family="${FONT}" letter-spacing="1">KIMONO CARD 2027.4.17–19</text>
+<linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.bg}"/><stop offset="1" stop-color="${mix(c.bg,'#ffffff',.4)}"/></linearGradient></defs>
+<rect width="400" height="660" rx="18" fill="#fffdf9"/>
+<rect x="12" y="12" width="376" height="428" rx="10" fill="url(#bgg)"/>
+<ellipse cx="200" cy="420" rx="100" ry="8" fill="#000" opacity=".12"/>
+<g transform="translate(50 58)">${figure()}</g>
+<text x="24" y="484" font-size="30" font-weight="700" fill="#1b1f2a" font-family="${FONT}">${esc(S.name||'ニックネーム')}</text>
+<text x="24" y="516" font-size="18" fill="#454a57" font-family="${FONT}">${esc(l1)}</text>
+<text x="24" y="542" font-size="18" fill="#454a57" font-family="${FONT}">${esc(l2)}</text>
+<text x="24" y="568" font-size="14" fill="#6b6f7a" font-family="${FONT}">${esc(kind)} ／ ${esc(pat)}</text>
+${chips}
+<text x="376" y="646" font-size="11" text-anchor="end" fill="#9a9ca5" font-family="${FONT}" letter-spacing="1">KIMONO CARD 2027.4.17–19</text>
 </svg>`;
 }
 
+/* ---------- 操作パネル ---------- */
+const TABS=[['kimono','着物'],['obi','衿・帯'],['outer','羽織・袴'],['komono','小物'],['bg','背景'],['card','カード']];
+let tab='kimono';
+const act={kimono:'ground',obi:'eri',outer:'haori',komono:'shoe',bg:'bg'};
+function targets(t){
+  const men=S.form==='kinagashi';
+  if(t==='kimono')return [['ground','地色'],['base','地紋の色'],...(S.ov!=='none'?[['ov','柄の色']]:[])];
+  if(t==='obi')return [['eri','半衿'],['obi','帯'],...(S.obiPat!=='muji'?[['obiP','帯の柄の色']]:[]),...(men?[]:[['age','帯揚げ'],['jime','帯締め']])];
+  if(t==='outer')return [...(S.haori?[['haori','羽織'],...(S.haoriPat!=='muji'?[['haoriP','羽織の柄の色']]:[]),['jime','羽織紐']]:[]),...(S.hakama?[['hakama','袴']]:[])];
+  if(t==='komono')return [['shoe','履物'],...(S.lace?[['lace','レースの袖']]:[]),...(S.glove?[['glove','手袋']]:[]),...(S.hat!=='none'?[['hat','帽子']]:[]),...(S.bag!=='none'?[['bag','バッグ']]:[])];
+  if(t==='bg')return [['bg','背景']];
+  return [];
+}
+function curTarget(){const ts=targets(tab);if(!ts.length)return null;if(!ts.some(x=>x[0]===act[tab]))act[tab]=ts[0][0];return act[tab]}
+const opts=(title,key,list)=>`<section><h2>${title}</h2><div class="opts">${list.map(([v,l])=>`<button type="button" class="opt" data-set="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}</div></section>`;
+const pv=(id,P,fg,bg,k,under)=>`<svg viewBox="0 0 60 60"><defs>${patDef(id,P,fg,bg,k)}</defs>${under?R(0,0,60,60,under):''}${R(0,0,60,60,`url(#${id})`)}</svg>`;
+function patGrid(title,key,M,fg,bg,k,grouped){
+  const btn=([p,P])=>`<button type="button" class="pat" data-set="${key}" data-v="${p}" aria-pressed="${S[key]===p}">${pv(`pv-${key}-${p}`,P,fg,bg,k,P.t?bg:'')}${P.n}</button>`;
+  const ents=Object.entries(M);
+  const body=grouped?GROUPS.map((g,i)=>`<h3>${g}</h3><div class="pats">${ents.filter(e=>e[1].g===i).map(btn).join('')}</div>`).join(''):`<div class="pats">${ents.map(btn).join('')}</div>`;
+  return `<section><h2>${title}</h2>${body}</section>`;
+}
+const range=(title,key)=>`<section><h2>${title}</h2><input type="range" id="r-${key}" data-range="${key}" min="0.5" max="2" step="0.05" value="${S[key]}" aria-label="${title}"></section>`;
+function colors(){
+  const ts=targets(tab),a=curTarget();
+  if(!ts.length)return '';
+  return `<section><h2>色</h2><div class="tg">${ts.map(([k,l])=>`<button type="button" class="tgt" data-tgt="${k}" aria-pressed="${a===k}"><span style="background:${S.c[k]}"></span>${l}</button>`).join('')}</div>${PAL.map(([g,cs])=>`<h3>${g}</h3><div class="sw">${cs.map(([n,h])=>`<button type="button" data-col="${h}" aria-label="${n}" title="${n}" aria-pressed="${S.c[a]===h}" style="background:${h}"></button>`).join('')}</div>`).join('')}<p class="cname">${esc(ts.find(x=>x[0]===a)[1])}：${esc(cname(S.c[a]))}</p></section>`;
+}
+function panelHTML(){
+  const c=S.c;
+  if(tab==='kimono')return opts('着物の形','form',FORMS)+colors()+patGrid('地紋','base',BASE,c.base,c.ground,.6,true)+range('地紋の大きさ','bs')+patGrid('重ねる柄','ov',OV,c.ov,c.ground,.7)+(S.ov!=='none'?range('柄の大きさ','os'):'');
+  if(tab==='obi')return colors()+patGrid('半衿の柄','eriPat',ERI,lum(c.eri)>.6?mix(c.eri,'#000000',.25):mix(c.eri,'#ffffff',.5),c.eri,1.6)+patGrid('帯の柄','obiPat',BASE,c.obiP,c.obi,.6,true);
+  if(tab==='outer')return opts('羽織','haori',YN)+opts('袴','hakama',YN)+colors()+(S.haori?patGrid('羽織の柄','haoriPat',BASE,c.haoriP,c.haori,.6,true):'');
+  if(tab==='komono')return opts('履物','shoe',SHOES)+opts('レースの袖','lace',YN)+opts('手袋','glove',YN)+opts('帽子','hat',HATS)+opts('バッグ','bag',BAGS)+colors();
+  if(tab==='bg')return colors();
+  return '';
+}
+
 const $=i=>document.getElementById(i);
-function render(){
-  $('card').innerHTML=cardSVG();
-  $('pats').innerHTML=Object.entries(PATS).map(([k,P])=>`<button type="button" class="pat" data-k="${k}" aria-pressed="${S.pat===k}"><svg viewBox="0 0 60 60"><defs>${patDef('sw-'+k,k,S.fg,S.ground,0.7)}</defs><rect width="60" height="60" fill="url(#sw-${k})"/></svg>${P.n}</button>`).join('');
-  for(const key of ['ground','fg','obi']){
-    $('sw-'+key).innerHTML=COLORS.map(([n,h])=>`<button type="button" data-h="${h}" aria-label="${n}" title="${n}" aria-pressed="${S[key]===h}" style="background:${h}"></button>`).join('');
-    $('n-'+key).textContent=cname(S[key]);
-  }
+const drawCard=()=>{$('card').innerHTML=cardSVG()};
+function renderPanel(){
+  $('tabs').innerHTML=TABS.map(([k,l])=>`<button type="button" role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join('');
+  $('cardTab').hidden=tab!=='card';
+  $('panel').hidden=tab==='card';
+  $('panel').innerHTML=panelHTML();
   $('days').innerHTML=DAYS.map(([k,t])=>`<button type="button" data-d="${k}" aria-pressed="${S.days.includes(k)}">${t}</button>`).join('');
 }
+function render(){drawCard();renderPanel()}
+function save(){try{localStorage.setItem('kimono-card-v2',JSON.stringify(S))}catch(e){}}
 function update(){render();save()}
-function save(){try{localStorage.setItem('kimono-card',JSON.stringify(S))}catch(e){}}
 
-$('pats').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){S.pat=b.dataset.k;update()}});
-for(const key of ['ground','fg','obi'])$('sw-'+key).addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){S[key]=b.dataset.h;update()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderPanel()}});
+$('panel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.set)S[d.set]=d.v==='true'?true:d.v==='false'?false:d.v;
+  else if(d.tgt)act[tab]=d.tgt;
+  else if(d.col){const t=curTarget();if(t)S.c[t]=d.col}
+  else return;
+  update();
+});
+$('panel').addEventListener('input',e=>{const k=e.target.dataset.range;if(k){S[k]=+e.target.value;drawCard();save()}});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d];update()});
-$('scale').addEventListener('input',e=>{S.scale=+e.target.value;$('card').innerHTML=cardSVG();save()});
-$('name').addEventListener('input',e=>{S.name=e.target.value;$('card').innerHTML=cardSVG();save()});
-$('msg').addEventListener('input',e=>{S.msg=e.target.value;$('card').innerHTML=cardSVG();save()});
+$('name').addEventListener('input',e=>{S.name=e.target.value;drawCard();save()});
+$('msg').addEventListener('input',e=>{S.msg=e.target.value;drawCard();save()});
 $('rand').addEventListener('click',()=>{
-  const pick=a=>a[Math.floor(Math.random()*a.length)];
-  const keys=Object.keys(PATS).filter(k=>k!=='muji');
-  S.pat=pick(keys);S.ground=pick(COLORS)[1];
-  do{S.fg=pick(COLORS)[1]}while(Math.abs(lum(S.fg)-lum(S.ground))<.25);
-  do{S.obi=pick(COLORS)[1]}while(S.obi===S.ground);
-  S.scale=+(0.7+Math.random()*0.8).toFixed(2);$('scale').value=S.scale;update();
+  const pick=a=>a[Math.floor(Math.random()*a.length)],col=()=>pick(ALL)[1];
+  const contrast=bg=>{let x;do{x=col()}while(Math.abs(lum(x)-lum(bg))<.25);return x};
+  S.base=pick(Object.keys(BASE).filter(k=>k!=='muji'));S.ov=Math.random()<.35?'none':pick(Object.keys(MOTIF));
+  const c=S.c;c.ground=col();c.base=contrast(c.ground);c.ov=contrast(c.ground);
+  c.obi=col();c.obiP=contrast(c.obi);c.age=col();c.jime=col();c.eri=pick(['#fbfaf5','#ffffff','#eebbcb','#d4a5a5','#a7a2b9','#8ea4b8','#1a1a1a']);
+  c.haori=col();c.haoriP=contrast(c.haori);c.hakama=col();c.bg=mix(col(),'#ffffff',.45);
+  S.bs=+(0.7+Math.random()*0.8).toFixed(2);S.os=+(0.7+Math.random()*0.6).toFixed(2);
+  update();
 });
 $('save').addEventListener('click',()=>{
   const img=new Image();
-  img.onload=()=>{
-    const c=document.createElement('canvas');c.width=800;c.height=1200;
-    c.getContext('2d').drawImage(img,0,0,800,1200);
-    const url=c.toDataURL('image/png');$('out').src=url;$('dl').href=url;$('dlg').showModal();
-  };
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=800;cv.height=1320;cv.getContext('2d').drawImage(img,0,0,800,1320);const url=cv.toDataURL('image/png');$('out').src=url;$('dl').href=url;$('dlg').showModal()};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cardSVG());
 });
 $('close').addEventListener('click',()=>$('dlg').close());
 $('open-terms').addEventListener('click',()=>$('terms').showModal());
 $('close-terms').addEventListener('click',()=>$('terms').close());
 $('wipe').addEventListener('click',()=>{
-  try{localStorage.removeItem('kimono-card')}catch(e){}
-  S={pat:'asanoha',ground:'#165e83',fg:'#f3f3f2',obi:'#c53d43',scale:1,name:'',msg:'',days:[]};
-  $('scale').value=1;$('name').value='';$('msg').value='';render();
+  try{localStorage.removeItem('kimono-card-v2');localStorage.removeItem('kimono-card')}catch(e){}
+  S=clone(DEF);S.name='';S.msg='';S.days=[];$('name').value='';$('msg').value='';render();
   $('wipe').textContent='消しました';setTimeout(()=>$('wipe').textContent='この端末のデータを消す',2000);
 });
 
+/* 保存データの読み込み（前の版のデータも引き継ぐ） */
+function load(v){
+  if(!v||typeof v!=='object')return;
+  if(v.pat&&!v.c)v={base:v.pat==='shima'?'bou':v.pat,bs:v.scale,name:v.name,msg:v.msg,days:v.days,c:{ground:v.ground,base:v.fg,obi:v.obi}};
+  const n={...clone(DEF),...v,c:{...DEF.c,...(v.c||{})}};
+  if(!BASE[n.base])n.base=DEF.base;if(!OV[n.ov])n.ov='none';if(!BASE[n.obiPat])n.obiPat='muji';if(!BASE[n.haoriPat])n.haoriPat='muji';if(!ERI[n.eriPat])n.eriPat='muji';
+  if(!FORMS.some(x=>x[0]===n.form))n.form=DEF.form;if(!SHOES.some(x=>x[0]===n.shoe))n.shoe=DEF.shoe;
+  if(!Array.isArray(n.days))n.days=[];
+  S=n;
+}
 function start(d){
-  if(d&&d.pat)S={...S,...d};
-  else{try{const v=JSON.parse(localStorage.getItem('kimono-card'));if(v&&v.pat)S={...S,...v}}catch(e){}}
-  $('scale').value=S.scale;$('name').value=S.name;$('msg').value=S.msg;
+  if(d&&d.c)load(d);
+  else{try{load(JSON.parse(localStorage.getItem('kimono-card-v2')||localStorage.getItem('kimono-card')))}catch(e){}}
+  $('name').value=S.name||'';$('msg').value=S.msg||'';
   render();
 }
 window.claude?.hot?.snapshot?.(()=>S);
