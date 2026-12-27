@@ -253,15 +253,20 @@ const PARTS=[
   {k:'obijime',n:'帯締め',   tab:'obi',   none:true, items:[['01','帯締め']],fill:'jime'},
   {k:'hakama', n:'袴',       tab:'outer', none:true, items:[['01','袴']],fill:'hakama'},
   {k:'haori',  n:'羽織',     tab:'outer', none:true, items:[['01','羽織']],fill:'haori'},
-  {k:'shoes',  n:'履物',     tab:'komono',none:false,items:[['zori','草履'],['geta','下駄'],['boots','ブーツ'],['heel','ヒールブーツ'],['sneaker','スニーカー']],fill:'shoe'},
+  {k:'shoes',  n:'履物',     tab:'komono',none:false,items:[['zori','草履'],['boots','ブーツ'],['heel','ヒールブーツ'],['sneaker','スニーカー']],fill:'shoe'},
+  {k:'tabi',   n:'足袋',     tab:'komono',none:false,items:[['01','足袋']],fill:'tabi',byBody:true},
   {k:'lace',   n:'レースの袖',tab:'komono',none:true,items:[['01','レースの袖']],fill:'lace'},
   {k:'gloves', n:'手袋',     tab:'komono',none:true, items:[['01','手袋']],fill:'glove'},
-  {k:'hat',    n:'帽子',     tab:'komono',none:true, items:[['beret','ベレー帽'],['fedora','中折れ帽'],['wide','つば広帽']],fill:'hat'},
+  {k:'hat',    n:'帽子',     tab:'komono',none:true, items:[['beret','ベレー帽'],['fedora','中折れ帽']],fill:'hat'},
   {k:'bag',    n:'バッグ',   tab:'komono',none:true, items:[['kinchaku','巾着'],['kago','かごバッグ'],['hand','ハンドバッグ']],fill:'bag'}
 ];
 /* 重なり順（下から上）。背景はこの下にカードの絵として描きます */
-const ORDER=['body','shoes','kimono','lace','eri','obi','obiage','obijime','hakama','haori','gloves','bag','face','hair','hat','kazari'];
-const file=(k,id)=>`images/${k}_${id}.png`;
+/* 草履のように「キー_ID_top.png」（鼻緒）がある履物は、本体（台）を足袋の下、_top を足袋の上に重ねる。
+   _top がない履物（ブーツなど）は、足袋の上に重ねる。 */
+const ORDER=['body','shoes','tabi','shoesTop','kimono','lace','eri','obi','obiage','obijime','hakama','haori','gloves','bag','face','hair','hat','kazari'];
+/* byBody のパーツ（足袋）は素体ごとに画像が違う：images/tabi_01_f.png（女性）・images/tabi_01_m.png（男性） */
+const file=(k,id,body)=>P[k]&&P[k].byBody?`images/${k}_${id}_${body||'f'}.png`:`images/${k}_${id}.png`;
+const topFile=id=>`images/shoes_${id}_top.png`;
 const P=Object.fromEntries(PARTS.map(p=>[p.k,p]));
 
 /* カードの大きさ（400×680）と、人物を置く枠（2:3） */
@@ -367,12 +372,12 @@ const eriFg=c=>lum(c)>.6?mix(c,'#000000',.25):mix(c,'#ffffff',.5);
 const bgFg=bg=>lum(bg)>.5?mix(bg,'#000000',.12):mix(bg,'#ffffff',.2);
 
 /* ---------- 状態 ---------- */
-const CKEYS=['ground','base','ov','eri','obi','obiP','age','jime','haori','haoriP','hakama','bg','lace','glove','hat','shoe','bag'];
+const CKEYS=['ground','base','ov','eri','obi','obiP','age','jime','haori','haoriP','hakama','bg','lace','glove','hat','shoe','bag','tabi'];
 const DEF={
-  parts:{body:'f',face:'01',hair:'01',kazari:'01',kimono:'komon',eri:'01',obi:'01',obiage:'01',obijime:'01',hakama:'none',haori:'none',shoes:'zori',lace:'none',gloves:'none',hat:'none',bag:'none'},
+  parts:{body:'f',face:'01',hair:'01',kazari:'01',kimono:'komon',eri:'01',obi:'01',obiage:'01',obijime:'01',hakama:'none',haori:'none',shoes:'zori',tabi:'01',lace:'none',gloves:'none',hat:'none',bag:'none'},
   base:'asanoha',ov:'sakura',bs:1,os:1,eriPat:'muji',obiPat:'muji',haoriPat:'muji',bgPat:'muji',
   name:'さくら',msg:'はじめての着物で行きます！',days:['4/18'],
-  c:{ground:'#165e83',base:'#f3f3f2',ov:'#eebbcb',eri:'#fbfaf5',obi:'#c53d43',obiP:'#c8a24a',age:'#eebbcb',jime:'#f8b500',haori:'#343434',haoriP:'#888e7e',hakama:'#6c2735',bg:'#e8d3d1',lace:'#ffffff',glove:'#ffffff',hat:'#1a1a1a',shoe:'#8f2e14',bag:'#c39143'}
+  c:{ground:'#165e83',base:'#f3f3f2',ov:'#eebbcb',eri:'#fbfaf5',obi:'#c53d43',obiP:'#c8a24a',age:'#eebbcb',jime:'#f8b500',haori:'#343434',haoriP:'#888e7e',hakama:'#6c2735',bg:'#e8d3d1',lace:'#ffffff',glove:'#ffffff',hat:'#1a1a1a',shoe:'#8f2e14',bag:'#c39143',tabi:'#ffffff'}
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF);
@@ -391,7 +396,7 @@ function getImg(p){
   }
   return IMG[p];
 }
-const state=(k,id)=>id==='none'?true:getImg(file(k,id)).ok;
+const state=(k,id)=>id==='none'?true:getImg(file(k,id,S.parts.body)).ok;
 const on=(st,k)=>st.parts[k]&&st.parts[k]!=='none';
 const label=(k,id)=>(P[k].items.find(x=>x[0]===id)||['',''])[1];
 
@@ -440,7 +445,20 @@ async function renderCard(st,k){
   const cv=document.createElement('canvas');cv.width=Math.round(CW*k);cv.height=Math.round(CH*k);
   const g=cv.getContext('2d');
   g.drawImage(await loadImg(svgURL(cardSVG(st))),0,0,cv.width,cv.height);
-  const ls=ORDER.filter(key=>on(st,key)).map(key=>({key,o:getImg(file(key,st.parts[key]))})).filter(x=>x.o.ok);
+  const ls=[],sh=st.parts.shoes;
+  for(const key of ORDER){
+    if(key==='shoes'||key==='shoesTop'){
+      if(!on(st,'shoes'))continue;
+      const base=getImg(file('shoes',sh)),top=getImg(topFile(sh));
+      if(key==='shoes'){if(top.ok&&base.ok)ls.push({key:'shoes',o:base})}
+      else if(top.ok)ls.push({key:'shoes',o:top});
+      else if(base.ok)ls.push({key:'shoes',o:base});
+      continue;
+    }
+    if(!on(st,key))continue;
+    const o=getImg(file(key,st.parts[key],st.parts.body));
+    if(o.ok)ls.push({key,o});
+  }
   const fk=[...new Set(ls.map(x=>P[x.key].fill).filter(Boolean))];
   const fw=Math.round(FW*k),fh=Math.round(FH*k);
   const sheet=fk.length?await loadImg(svgURL(fillSVG(st,fk).replace(`width="${FW}" height="${FH*fk.length}"`,`width="${fw}" height="${fh*fk.length}"`))):null;
@@ -485,7 +503,7 @@ function targets(t){
   if(t==='kimono')return [['ground','地色'],['base','地紋の色'],...(S.ov!=='none'?[['ov','柄の色']]:[])];
   if(t==='obi')return [...(o('eri')?[['eri','半衿']]:[]),...(o('obi')?[['obi','帯'],...(S.obiPat!=='muji'?[['obiP','帯の柄の色']]:[])]:[]),...(o('obiage')?[['age','帯揚げ']]:[]),...(o('obijime')?[['jime','帯締め']]:[])];
   if(t==='outer')return [...(o('haori')?[['haori','羽織'],...(S.haoriPat!=='muji'?[['haoriP','羽織の柄の色']]:[])]:[]),...(o('hakama')?[['hakama','袴']]:[])];
-  if(t==='komono')return [['shoe','履物'],...(o('lace')?[['lace','レースの袖']]:[]),...(o('gloves')?[['glove','手袋']]:[]),...(o('hat')?[['hat','帽子']]:[]),...(o('bag')?[['bag','バッグ']]:[])];
+  if(t==='komono')return [['shoe','履物'],['tabi','足袋'],...(o('lace')?[['lace','レースの袖']]:[]),...(o('gloves')?[['glove','手袋']]:[]),...(o('hat')?[['hat','帽子']]:[]),...(o('bag')?[['bag','バッグ']]:[])];
   if(t==='bg')return [['bg','背景']];
   return [];
 }
@@ -566,7 +584,7 @@ $('rand').addEventListener('click',()=>{
   const c=S.c;c.ground=col();c.base=contrast(c.ground);c.ov=contrast(c.ground);
   c.obi=col();c.obiP=contrast(c.obi);c.age=col();c.jime=col();c.eri=pick(['#fbfaf5','#ffffff','#eebbcb','#d4a5a5','#a7a2b9','#8ea4b8','#1a1a1a']);
   c.haori=col();c.haoriP=contrast(c.haori);c.hakama=col();c.bg=pick(ALL.filter(x=>lum(x[1])>.6))[1];
-  c.shoe=col();c.hat=col();c.bag=col();
+  c.shoe=col();c.hat=col();c.bag=col();c.tabi=Math.random()<.7?'#ffffff':col();
   S.bs=+(0.7+Math.random()*0.8).toFixed(2);S.os=+(0.7+Math.random()*0.6).toFixed(2);
   update();
 });
@@ -766,7 +784,8 @@ function start(d){
   if(d&&d.parts)load(d);
   else{try{const ls=localStorage;load(JSON.parse(ls.getItem('kimono-card-v4')||ls.getItem('kimono-card-v3')||ls.getItem('kimono-card-v2')||ls.getItem('kimono-card')))}catch(e){}}
   try{const fr=JSON.parse(localStorage.getItem('kimono-card-friends')||'[]');if(Array.isArray(fr))FRIENDS=fr.map(x=>x&&decodeCard(x.code)?{code:x.code,st:decodeCard(x.code)}:null).filter(Boolean)}catch(e){}
-  for(const p of PARTS)for(const [id] of p.items)getImg(file(p.k,id));
+  for(const p of PARTS)for(const [id] of p.items)for(const b of p.byBody?['f','m']:[''])getImg(file(p.k,id,b));
+  for(const [id] of P.shoes.items)getImg(topFile(id));
   $('name').value=S.name||'';$('msg').value=S.msg||'';
   render();
   checkIncoming();
