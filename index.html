@@ -315,32 +315,16 @@ const BASE={
   }},
   seigaiha:{g:0,n:'青海波',w:40,h:20,d:(fg,bg)=>{let o='';for(const [x,y] of [[20,0],[0,10],[40,10],[20,20],[0,30],[40,30]])for(const r of [20,15,10,5])o+=`<circle cx="${x}" cy="${y}" r="${r-0.8}" fill="${bg}" stroke="${fg}" stroke-width="1.6"/>`;return o}},
   shippo:{g:0,n:'七宝',w:24,h:24,d:fg=>[[0,0],[24,0],[0,24],[24,24],[12,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${fg}" stroke-width="1.6"/>`).join('')},
-  yagasuri:{g:0,n:'矢絣',w:24,h:48,d:fg=>{const p=a=>`<polygon points="${a.map(q=>q.join(',')).join(' ')}" fill="${fg}"/>`;return p([[0,0],[12,12],[12,36],[0,24]])+p([[24,24],[12,36],[12,60],[24,48]])+p([[24,-24],[12,-12],[12,12],[24,0]])}},
-  kikko:{g:0,n:'亀甲',w:36,h:12*R3,d:fg=>{
-    const r=12,hex=(cx,cy,k)=>{let d='';for(let a=0;a<6;a++){const t=a*Math.PI/3;d+=(a?'L':'M')+f(cx+k*Math.cos(t))+' '+f(cy+k*Math.sin(t))}return d+'Z'};
-    let d='';for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const [cx,cy] of [[3*r*i,R3*r*j],[3*r*i+1.5*r,R3*r*j+R3*r/2]])d+=hex(cx,cy,r-1)+hex(cx,cy,r*0.62);
-    return `<path d="${d}" fill="none" stroke="${fg}" stroke-width="1.4" stroke-linejoin="round"/>`;
-  }},
-  uroko:{g:0,n:'鱗',w:24,h:12*R3,d:fg=>`<polygon points="0,${f(12*R3)} 12,0 24,${f(12*R3)}" fill="${fg}"/>`},
-  hishi:{g:0,n:'菱',w:24,h:16,d:fg=>`<path d="M12 0L24 8L12 16L0 8Z" fill="none" stroke="${fg}" stroke-width="1.3"/><path d="M12 4.5L17 8L12 11.5L7 8Z" fill="${fg}"/>`},
-  kagome:{g:0,n:'籠目',w:24,h:24*R3,d:fg=>{
-    const h=24*R3;let d='';for(const y of [0,h/2,h])d+=`M-4 ${f(y)}H28`;
-    for(let c=-48;c<=48;c+=24){d+=L([c-5/R3,-5],[c+(h+5)/R3,h+5])+L([c+12+5/R3,-5],[c+12-(h+5)/R3,h+5])}
-    return `<path d="${d}" stroke="${fg}" stroke-width="1.5" fill="none"/>`;
-  }},
   kanoko:{g:0,n:'鹿の子',w:16,h:16,d:(fg,bg)=>[[0,0],[8,8]].map(([x,y])=>`<rect x="${x+1.5}" y="${y+1.5}" width="5" height="5" rx="1.2" fill="${fg}"/><circle cx="${x+4}" cy="${y+4}" r="1" fill="${bg}"/>`).join('')},
   bou:{g:1,n:'棒縞',w:20,h:20,d:fg=>R(0,0,10,20,fg)},
   komochi:{g:1,n:'子持ち縞',w:28,h:20,d:fg=>R(2,0,10,20,fg)+R(16,0,2,20,fg)},
   mansuji:{g:1,n:'万筋',w:6,h:6,d:fg=>R(0,0,2,6,fg)},
-  taki:{g:1,n:'滝縞',w:40,h:20,d:fg=>R(0,0,8,20,fg)+R(11,0,5,20,fg)+R(19,0,3,20,fg)+R(25,0,1.5,20,fg)},
   yoroke:{g:1,n:'よろけ縞',w:16,h:40,d:fg=>`<path d="M8 0Q14 10 8 20Q2 30 8 40" stroke="${fg}" stroke-width="4" fill="none"/>`},
   border:{g:1,n:'ボーダー',w:20,h:20,d:fg=>R(0,0,20,10,fg)},
   ichimatsu:{g:2,n:'市松',w:24,h:24,d:fg=>R(0,0,12,12,fg)+R(12,12,12,12,fg)},
   benkei:{g:2,n:'弁慶格子',w:24,h:24,d:fg=>R(0,0,12,24,fg,.55)+R(0,0,24,12,fg,.55)},
   gingham:{g:2,n:'ギンガム',w:12,h:12,d:fg=>R(0,0,6,12,fg,.45)+R(0,0,12,6,fg,.45)},
   hoso:{g:2,n:'細格子',w:20,h:20,d:fg=>R(0,0,1.3,20,fg)+R(0,0,20,1.3,fg)},
-  okina:{g:2,n:'翁格子',w:48,h:48,d:fg=>R(0,0,5,48,fg)+R(0,0,48,5,fg)+[17,29,41].map(v=>R(v,0,1,48,fg)+R(0,v,48,1,fg)).join('')},
-  misuji:{g:2,n:'三筋格子',w:32,h:32,d:fg=>[0,3,6].map(v=>R(v,0,1.1,32,fg)+R(0,v,32,1.1,fg)).join('')},
   tartan:{g:2,n:'タータン',w:48,h:48,d:fg=>R(0,0,16,48,fg,.45)+R(0,0,48,16,fg,.45)+R(26,0,2,48,fg)+R(0,26,48,2,fg)+R(36,0,1,48,fg,.7)+R(0,36,48,1,fg,.7)},
   chidori:{g:2,n:'千鳥格子',w:16,h:16,d:fg=>`<path d="M0 0H8L16 8V16H8L0 8Z" fill="${fg}"/>`},
   argyle:{g:2,n:'アーガイル',w:24,h:32,d:fg=>`<path d="M12 0L24 16L12 32L0 16Z" fill="${fg}" opacity=".5"/><path d="M0 0L24 32M24 0L0 32" stroke="${fg}" stroke-width=".9" stroke-dasharray="2 2"/>`},
@@ -352,12 +336,9 @@ const MOTIF={
   sakura:{n:'桜',m:(c,b)=>[0,1,2,3,4].map(i=>`<g transform="rotate(${i*72})"><ellipse cy="-7" rx="5" ry="7.5" fill="${c}"/><circle cy="-14.6" r="2" fill="${b}"/></g>`).join('')+`<circle r="2.2" fill="${b}"/>`},
   ume:{n:'梅',m:(c,b)=>[0,1,2,3,4].map(i=>`<circle cx="${f(6.5*Math.sin(i*1.2566))}" cy="${f(-6.5*Math.cos(i*1.2566))}" r="5.6" fill="${c}"/>`).join('')+`<circle r="2.6" fill="${b}"/>`},
   yukiwa:{n:'雪輪',m:c=>[0,1,2,3,4,5].map(i=>`<circle cx="${f(9*Math.sin(i*1.0472))}" cy="${f(-9*Math.cos(i*1.0472))}" r="5" fill="${c}"/>`).join('')+`<circle r="9.5" fill="${c}"/>`},
-  kiku:{n:'菊',m:(c,b)=>Array.from({length:16},(_,i)=>`<ellipse cy="-7.5" rx="2.3" ry="6" fill="${c}" transform="rotate(${i*22.5})"/>`).join('')+`<circle r="3.6" fill="${c}" stroke="${b}" stroke-width="1"/>`},
-  chou:{n:'蝶',m:(c,b)=>`<g fill="${c}" stroke="${b}" stroke-width="1"><ellipse cx="-6.5" cy="-4" rx="6.5" ry="5.5" transform="rotate(-25 -6.5 -4)"/><ellipse cx="6.5" cy="-4" rx="6.5" ry="5.5" transform="rotate(25 6.5 -4)"/><ellipse cx="-5" cy="5" rx="4.2" ry="3.6"/><ellipse cx="5" cy="5" rx="4.2" ry="3.6"/></g><ellipse rx="1.6" ry="8" fill="${c}"/><path d="M-1 -8Q-4 -14 -6 -14M1 -8Q4 -14 6 -14" stroke="${c}" stroke-width="1" fill="none"/>`},
   mizutama:{n:'水玉',m:c=>`<circle r="10" fill="${c}"/>`},
   hoshi:{n:'星',m:c=>`<polygon points="${Array.from({length:10},(_,i)=>{const r=i%2?5:12,a=i*Math.PI/5;return f(r*Math.sin(a))+','+f(-r*Math.cos(a))}).join(' ')}" fill="${c}"/>`},
   heart:{n:'ハート',m:c=>`<path d="M0 10C-14 0-10-12 0-5C10-12 14 0 0 10Z" fill="${c}"/>`},
-  bara:{n:'薔薇',m:(c,b)=>`<circle r="11.5" fill="${c}"/><path d="M0 0a2 2 0 1 1 3 1a4 4 0 1 1-7-2a6.5 6.5 0 1 1 11 4a8.5 8.5 0 0 1-12 3" stroke="${b}" stroke-width="1.4" fill="none"/>`},
   ribbon:{n:'リボン',m:c=>`<g fill="${c}"><path d="M0 0L-12-7V7Z"/><path d="M0 0L12-7V7Z"/><path d="M-1 1L-7 12H-3L0 4Z"/><path d="M1 1L7 12H3L0 4Z"/><circle r="2.8"/></g>`}
 };
 const OV={none:{n:'なし',w:80,h:80,t:1,d:()=>''}};
@@ -378,7 +359,7 @@ const bgFg=bg=>lum(bg)>.5?mix(bg,'#000000',.12):mix(bg,'#ffffff',.2);
 const CKEYS=['ground','base','ov','eri','obi','obiP','age','jime','haori','haoriP','hakama','bg','lace','glove','hat','shoe','bag','tabi'];
 const DEF={
   parts:{body:'f',face:'01',hair:'01',kazari:'01',kimono:'komon',eri:'01',obi:'01',obiage:'01',obijime:'01',hakama:'none',haori:'none',shoes:'zori',tabi:'01',lace:'none',gloves:'none',hat:'none',bag:'none'},
-  base:'asanoha',ov:'sakura',bs:1,os:1,eriPat:'muji',obiPat:'muji',haoriPat:'muji',bgPat:'muji',
+  base:'asanoha',ov:'sakura',bs:1.1,os:1.1,eriPat:'muji',obiPat:'muji',haoriPat:'muji',bgPat:'muji',
   name:'さくら',msg:'はじめての着物で行きます！',days:['4/18'],
   c:{ground:'#165e83',base:'#f3f3f2',ov:'#eebbcb',eri:'#fbfaf5',obi:'#c53d43',obiP:'#c8a24a',age:'#eebbcb',jime:'#f8b500',haori:'#343434',haoriP:'#888e7e',hakama:'#6c2735',bg:'#e8d3d1',lace:'#ffffff',glove:'#ffffff',hat:'#1a1a1a',shoe:'#8f2e14',bag:'#c39143',tabi:'#ffffff'}
 };
@@ -452,7 +433,7 @@ ${chips}
 <text x="376" y="664" font-size="11" text-anchor="end" fill="#9a9ca5" font-family="${FONT}" letter-spacing="1">KIMONO CARD 2027.4.17–19</text>
 </svg>`;
 }
-const BGPATS=['muji','asanoha','seigaiha','shippo','kikko','ichimatsu','bou','gingham','dot'];
+const BGPATS=['muji','asanoha','seigaiha','shippo','ichimatsu','bou','gingham','dot'];
 const BASGP=k=>BGPATS.includes(k)?BASE[k]:BASE.muji;
 
 /* ---------- カードを1枚の絵（canvas）に描く ---------- */
@@ -547,7 +528,10 @@ function patGrid(title,key,M,fg,bg,k,grouped,only){
   const body=grouped?GROUPS.map((g,i)=>`<h3>${g}</h3><div class="pats">${ents.filter(e=>e[1].g===i).map(btn).join('')}</div>`).join(''):`<div class="pats">${ents.map(btn).join('')}</div>`;
   return `<section><h2>${title}</h2>${body}</section>`;
 }
-const range=(title,key)=>`<section><h2>${title}</h2><input type="range" data-range="${key}" min="0.5" max="2" step="0.05" value="${S[key]}" aria-label="${title}"></section>`;
+/* 柄の大きさは、スマホで見分けやすい大・中・小の3つだけ */
+const SIZES=[['小',.75],['中',1.1],['大',1.6]];
+const snap=v=>SIZES.reduce((a,x)=>Math.abs(x[1]-v)<Math.abs(a-v)?x[1]:a,SIZES[1][1]);
+const range=(title,key)=>`<section><h2>${title}</h2><div class="opts">${SIZES.map(([l,v])=>`<button type="button" class="opt" data-size="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join('')}</div></section>`;
 function colors(){
   const ts=targets(tab),a=curTarget();
   if(!ts.length)return '';
@@ -591,12 +575,12 @@ $('panel').addEventListener('click',e=>{
     S.parts[d.part]=d.v;
   }
   else if(d.set)S[d.set]=d.v;
+  else if(d.size)S[d.size]=+d.v;
   else if(d.tgt)act[tab]=d.tgt;
   else if(d.col){const t=curTarget();if(t)S.c[t]=d.col}
   else return;
   update();
 });
-$('panel').addEventListener('input',e=>{const k=e.target.dataset.range;if(k){S[k]=+e.target.value;paint();save()}});
 $('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=b.dataset.d;S.days=S.days.includes(d)?S.days.filter(x=>x!==d):[...S.days,d];update()});
 $('name').addEventListener('input',e=>{S.name=e.target.value;paint();save()});
 $('msg').addEventListener('input',e=>{S.msg=e.target.value;paint();save()});
@@ -623,7 +607,7 @@ $('rand').addEventListener('click',()=>{
   c.obi=col();c.obiP=contrast(c.obi);c.age=col();c.jime=col();c.eri=pick(['#fbfaf5','#ffffff','#eebbcb','#d4a5a5','#a7a2b9','#8ea4b8','#1a1a1a']);
   c.haori=col();c.haoriP=contrast(c.haori);c.hakama=col();c.bg=pick(ALL.filter(x=>lum(x[1])>.6))[1];
   c.shoe=col();c.hat=col();c.bag=col();c.tabi=Math.random()<.7?'#ffffff':col();
-  S.bs=+(0.7+Math.random()*0.8).toFixed(2);S.os=+(0.7+Math.random()*0.6).toFixed(2);
+  S.bs=pick(SIZES)[1];S.os=pick(SIZES)[1];
   update();
 });
 
@@ -675,8 +659,8 @@ function decodeCard(s){
     if(Array.isArray(a[1]))PARTS.forEach((p,i)=>{const v=a[1][i];if(num(v,0,p.items.length)){if(v===0){if(p.none)st.parts[p.k]='none'}else st.parts[p.k]=p.items[v-1][0]}});
     if(num(a[2],0,KB.length-1))st.base=KB[a[2]];
     if(num(a[3],0,KO.length-1))st.ov=KO[a[3]];
-    if(num(a[4],10,40))st.bs=a[4]/20;
-    if(num(a[5],10,40))st.os=a[5]/20;
+    if(num(a[4],10,40))st.bs=snap(a[4]/20);
+    if(num(a[5],10,40))st.os=snap(a[5]/20);
     if(num(a[6],0,KE.length-1))st.eriPat=KE[a[6]];
     if(num(a[7],0,KB.length-1))st.obiPat=KB[a[7]];
     if(num(a[8],0,KB.length-1))st.haoriPat=KB[a[8]];
@@ -809,7 +793,7 @@ function load(v){
   for(const k of ['base','obiPat','haoriPat'])if(BASE[v[k]])n[k]=v[k];
   if(BASE[v.bgPat]&&BGPATS.includes(v.bgPat))n.bgPat=v.bgPat;
   if(OV[v.ov])n.ov=v.ov;if(ERI[v.eriPat])n.eriPat=v.eriPat;
-  for(const k of ['bs','os'])if(typeof v[k]==='number'&&v[k]>=.5&&v[k]<=2)n[k]=v[k];
+  for(const k of ['bs','os'])if(typeof v[k]==='number'&&v[k]>=.5&&v[k]<=2)n[k]=snap(v[k]);
   const c=v.c||{};for(const k of CKEYS)if(isHex(c[k]))n.c[k]=c[k];
   if(isHex(v.bg))n.c.bg=v.bg;  /* v3 */
   /* v2（図形で描いていた版）の選択をパーツに置きかえる */
