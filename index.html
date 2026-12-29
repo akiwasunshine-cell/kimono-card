@@ -246,7 +246,7 @@ const PARTS=[
   {k:'face',   n:'顔',       tab:'face',  none:false,items:[['01','顔1'],['02','顔2'],['m_01','顔3'],['m_02','顔4']]},
   {k:'hair',   n:'髪型',     tab:'face',  none:true, items:[['01','まとめ髪'],['02','ボブ'],['m_a','短髪'],['m_b','七三'],['m_c','マッシュ']]},
   {k:'kazari', n:'髪飾り',   tab:'face',  none:true, items:[['01','髪飾り1']]},
-  {k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['komon','着物','f'],['kinagashi','着流し','m']],fill:'kimono'},
+  {k:'kimono', n:'着物の形', tab:'kimono',none:false,hide:true,items:[['komon','着物','f'],['kinagashi','着流し','m']],fill:'kimono'},
   {k:'eri',    n:'半衿',     tab:'obi',   none:true, items:[['01','半衿','f'],['m','半衿','m']],fill:'eri'},
   {k:'obi',    n:'帯',       tab:'obi',   none:true, items:[['01','帯1','f'],['02','帯2','f'],['kaku','角帯','m']],fill:'obi'},
   {k:'obiage', n:'帯揚げ',   tab:'obi',   none:true, items:[['01','帯揚げ','f']],fill:'age'},
@@ -511,6 +511,7 @@ function targets(t){
 }
 function curTarget(){const ts=targets(tab);if(!ts.length)return null;if(!ts.some(x=>x[0]===act[tab]))act[tab]=ts[0][0];return act[tab]}
 function partSection(p){
+  if(p.hide)return '';   /* 着物の形は素体で決まるので、選ぶ欄は出さない */
   const its=p.items.filter(x=>fits(x,S.parts.body));
   if(!its.length)return '';   /* この素体に使えるものがない（男性の帯揚げなど） */
   const list=[...(p.none?[['none','なし']]:[]),...its],cur=pid(S,p.k);
