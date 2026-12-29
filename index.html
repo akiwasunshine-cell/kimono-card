@@ -243,23 +243,26 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
    ===================================================================== */
 const PARTS=[
   {k:'body',   n:'素体',     tab:'face',  none:false,items:[['f','女性'],['m','男性']]},
-  {k:'face',   n:'顔',       tab:'face',  none:false,items:[['01','顔1'],['02','顔2']]},
-  {k:'hair',   n:'髪型',     tab:'face',  none:true, items:[['01','髪型1'],['02','髪型2']]},
+  {k:'face',   n:'顔',       tab:'face',  none:false,items:[['01','顔1'],['02','顔2'],['m_01','顔3'],['m_02','顔4']]},
+  {k:'hair',   n:'髪型',     tab:'face',  none:true, items:[['01','まとめ髪'],['02','ボブ'],['m_a','短髪'],['m_b','七三'],['m_c','マッシュ']]},
   {k:'kazari', n:'髪飾り',   tab:'face',  none:true, items:[['01','髪飾り1']]},
-  {k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖'],['komon','小紋'],['kinagashi','着流し（男性）']],fill:'kimono'},
-  {k:'eri',    n:'半衿',     tab:'obi',   none:true, items:[['01','半衿']],fill:'eri'},
-  {k:'obi',    n:'帯',       tab:'obi',   none:true, items:[['01','帯1'],['02','帯2']],fill:'obi'},
-  {k:'obiage', n:'帯揚げ',   tab:'obi',   none:true, items:[['01','帯揚げ']],fill:'age'},
-  {k:'obijime',n:'帯締め',   tab:'obi',   none:true, items:[['01','帯締め']],fill:'jime'},
-  {k:'hakama', n:'袴',       tab:'outer', none:true, items:[['01','袴']],fill:'hakama'},
-  {k:'haori',  n:'羽織',     tab:'outer', none:true, items:[['01','羽織']],fill:'haori'},
-  {k:'shoes',  n:'履物',     tab:'komono',none:false,items:[['zori','草履'],['boots','ブーツ'],['heel','ヒールブーツ'],['sneaker','スニーカー']],fill:'shoe'},
+  {k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖','f'],['komon','小紋','f'],['kinagashi','着流し','m']],fill:'kimono'},
+  {k:'eri',    n:'半衿',     tab:'obi',   none:true, items:[['01','半衿','f'],['m','半衿','m']],fill:'eri'},
+  {k:'obi',    n:'帯',       tab:'obi',   none:true, items:[['01','帯1','f'],['02','帯2','f'],['kaku','角帯','m']],fill:'obi'},
+  {k:'obiage', n:'帯揚げ',   tab:'obi',   none:true, items:[['01','帯揚げ','f']],fill:'age'},
+  {k:'obijime',n:'帯締め',   tab:'obi',   none:true, items:[['01','帯締め','f']],fill:'jime'},
+  {k:'hakama', n:'袴',       tab:'outer', none:true, items:[['01','袴','f'],['m','袴','m']],fill:'hakama'},
+  {k:'haori',  n:'羽織',     tab:'outer', none:true, items:[['01','羽織','f'],['m','羽織','m']],fill:'haori'},
+  {k:'shoes',  n:'履物',     tab:'komono',none:false,items:[['zori','草履'],['boots','ブーツ'],['heel','ヒールブーツ','f'],['sneaker','スニーカー'],['setta','雪駄','m']],fill:'shoe'},
   {k:'tabi',   n:'足袋',     tab:'komono',none:false,items:[['01','足袋']],fill:'tabi',byBody:true},
-  {k:'lace',   n:'レースの袖',tab:'komono',none:true,items:[['01','レースの袖']],fill:'lace'},
-  {k:'gloves', n:'手袋',     tab:'komono',none:true, items:[['01','手袋']],fill:'glove'},
-  {k:'hat',    n:'帽子',     tab:'komono',none:true, items:[['beret','ベレー帽'],['fedora','中折れ帽']],fill:'hat'},
-  {k:'bag',    n:'バッグ',   tab:'komono',none:true, items:[['kinchaku','巾着'],['kago','かごバッグ'],['hand','ハンドバッグ']],fill:'bag'}
+  {k:'lace',   n:'レースの袖',tab:'komono',none:true,items:[['01','レースの袖','f']],fill:'lace'},
+  {k:'gloves', n:'手袋',     tab:'komono',none:true, items:[['01','手袋','f']],fill:'glove'},
+  {k:'hat',    n:'帽子',     tab:'komono',none:true, items:[['beret','ベレー帽'],['fedora','中折れ帽'],['boater','カンカン帽']],fill:'hat'},
+  {k:'bag',    n:'バッグ',   tab:'komono',none:true, items:[['kinchaku','巾着','f'],['kago','かごバッグ','f'],['hand','ハンドバッグ','f'],['shingen','信玄袋','m']],fill:'bag'}
 ];
+/* items の3つめ：'f'=女性の素体だけ／'m'=男性の素体だけ／なし=どちらでも。
+   顔と髪型は、男女どちらの素体にも全部使えます。
+   新しいパーツは、QRコードの互換のため items の「最後」に足してください。 */
 /* 重なり順（下から上）。背景はこの下にカードの絵として描きます */
 /* 草履のように「キー_ID_top.png」（鼻緒）がある履物は、本体（台）を足袋の下、_top を足袋の上に重ねる。
    _top がない履物（ブーツなど）は、足袋の上に重ねる。 */
@@ -390,14 +393,28 @@ const refresh=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queue
 function getImg(p){
   if(!IMG[p]){
     const img=new Image(),o={img,ok:null};
-    img.onload=()=>{o.ok=img.naturalWidth>0;refresh()};
-    img.onerror=()=>{o.ok=false;refresh()};
+    o.p=new Promise(done=>{
+      img.onload=()=>{o.ok=img.naturalWidth>0;refresh();done()};
+      img.onerror=()=>{o.ok=false;refresh();done()};
+    });
     img.src=p;IMG[p]=o;
   }
   return IMG[p];
 }
 const state=(k,id)=>id==='none'?true:getImg(file(k,id,S.parts.body)).ok;
-const on=(st,k)=>st.parts[k]&&st.parts[k]!=='none';
+/* 素体に合うパーツか */
+const fits=(it,b)=>!it[2]||it[2]===b;
+/* 実際に描くパーツ。選んでいた物が素体に合わないときは、合う物（なければ「なし」）に置きかえる。
+   選んでいた物は S.parts に残すので、素体を戻すと元に戻ります。 */
+function pid(st,k){
+  const id=st.parts[k],p=P[k],b=st.parts.body;
+  if(k==='body'||id==='none'||!p)return id;
+  const it=p.items.find(x=>x[0]===id);
+  if(it&&fits(it,b))return id;
+  const alt=p.items.find(x=>fits(x,b));
+  return alt?alt[0]:'none';
+}
+const on=(st,k)=>!!st.parts[k]&&pid(st,k)!=='none';
 const label=(k,id)=>(P[k].items.find(x=>x[0]===id)||['',''])[1];
 
 /* ---------- 色柄の「塗り見本」：パーツごとに枠いっぱいの色柄をSVGで作る ---------- */
@@ -419,7 +436,7 @@ function fillSVG(st,keys){
 const FONT="'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP',serif";
 function cardSVG(st){
   const msg=[...st.msg],l1=msg.slice(0,14).join(''),l2=msg.slice(14,28).join('');
-  const pt=st.parts,kind=label('kimono',pt.kimono).replace('（男性）','')+(on(st,'hakama')?'・袴':'')+(on(st,'haori')?'・羽織':'');
+  const kind=label('kimono',pid(st,'kimono'))+(on(st,'hakama')?'・袴':'')+(on(st,'haori')?'・羽織':'');
   const pat=BASE[st.base].n+(st.ov!=='none'?' × '+OV[st.ov].n:'');
   let cx=24;const chips=DAYS.filter(d=>st.days.includes(d[0])).map(([d])=>{const w=66,o=`<rect x="${cx}" y="600" width="${w}" height="30" rx="15" fill="#1c2d55"/><text x="${cx+w/2}" y="620.5" font-size="15" text-anchor="middle" fill="#fff" font-family="${FONT}">${d}</text>`;cx+=w+8;return o}).join('');
   const bp=BASGP(st.bgPat);
@@ -445,7 +462,11 @@ async function renderCard(st,k){
   const cv=document.createElement('canvas');cv.width=Math.round(CW*k);cv.height=Math.round(CH*k);
   const g=cv.getContext('2d');
   g.drawImage(await loadImg(svgURL(cardSVG(st))),0,0,cv.width,cv.height);
-  const ls=[],sh=st.parts.shoes;
+  const ls=[],sh=pid(st,'shoes');
+  /* 使う画像の読み込みを待ってから描く（受け取った直後のカードで絵が抜けないように） */
+  const need=ORDER.filter(k=>k!=='shoesTop'&&on(st,k)).map(k=>file(k,pid(st,k),st.parts.body));
+  if(on(st,'shoes'))need.push(topFile(sh));
+  await Promise.all(need.map(x=>getImg(x).p));
   for(const key of ORDER){
     if(key==='shoes'||key==='shoesTop'){
       if(!on(st,'shoes'))continue;
@@ -456,7 +477,7 @@ async function renderCard(st,k){
       continue;
     }
     if(!on(st,key))continue;
-    const o=getImg(file(key,st.parts[key],st.parts.body));
+    const o=getImg(file(key,pid(st,key),st.parts.body));
     if(o.ok)ls.push({key,o});
   }
   const fk=[...new Set(ls.map(x=>P[x.key].fill).filter(Boolean))];
@@ -509,14 +530,16 @@ function targets(t){
 }
 function curTarget(){const ts=targets(tab);if(!ts.length)return null;if(!ts.some(x=>x[0]===act[tab]))act[tab]=ts[0][0];return act[tab]}
 function partSection(p){
-  const list=[...(p.none?[['none','なし']]:[]),...p.items];
+  const its=p.items.filter(x=>fits(x,S.parts.body));
+  if(!its.length)return '';   /* この素体に使えるものがない（男性の帯揚げなど） */
+  const list=[...(p.none?[['none','なし']]:[]),...its],cur=pid(S,p.k);
   return `<section><h2>${p.n}</h2><div class="opts">${list.map(([id,l])=>{
     const ok=state(p.k,id);
-    return `<button type="button" class="opt${ok===false?' miss':''}" data-part="${p.k}" data-v="${id}" aria-pressed="${S.parts[p.k]===id}">${esc(l)}${ok===false?'<small>画像なし</small>':''}</button>`;
+    return `<button type="button" class="opt${ok===false?' miss':''}" data-part="${p.k}" data-v="${id}" aria-pressed="${cur===id}">${esc(l)}${ok===false?'<small>画像なし</small>':''}</button>`;
   }).join('')}</div></section>`;
 }
 const parts=t=>PARTS.filter(p=>p.tab===t).map(partSection).join('');
-const missNote=t=>PARTS.filter(p=>p.tab===t).some(p=>p.items.some(([id])=>state(p.k,id)===false))?`<p class="note">「画像なし」は、images フォルダにまだ画像が入っていないパーツです。画像を入れると表示されます。</p>`:'';
+const missNote=t=>PARTS.filter(p=>p.tab===t).some(p=>p.items.some(x=>fits(x,S.parts.body)&&state(p.k,x[0])===false))?`<p class="note">「画像なし」は、images フォルダにまだ画像が入っていないパーツです。画像を入れると表示されます。</p>`:'';
 const pv=(id,Pt,fg,bg,k,under)=>`<svg viewBox="0 0 60 60"><defs>${patDef(id,Pt,fg,bg,k)}</defs>${under?R(0,0,60,60,under):''}${R(0,0,60,60,`url(#${id})`)}</svg>`;
 function patGrid(title,key,M,fg,bg,k,grouped,only){
   const btn=([p,Pt])=>`<button type="button" class="pat" data-set="${key}" data-v="${p}" aria-pressed="${S[key]===p}">${pv(`pv-${key}-${p}`,Pt,fg,bg,k,Pt.t?bg:'')}${Pt.n}</button>`;
@@ -557,7 +580,16 @@ function update(){render();save()}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderPanel()}});
 $('panel').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.part)S.parts[d.part]=d.v;
+  if(d.part){
+    if(d.part==='body'&&d.v!==S.parts.body){
+      /* 素体を変えたら、顔と髪型もその素体向けに切りかえる（あとで自由に選び直せます） */
+      const m=d.v==='m',isM=id=>String(id).startsWith('m_');
+      if(isM(S.parts.face)!==m)S.parts.face=m?'m_01':'01';
+      if(S.parts.hair!=='none'&&isM(S.parts.hair)!==m)S.parts.hair=m?'m_a':'01';
+      if(m)S.parts.kazari='none';   /* 髪飾りは女性の髪型に合わせた位置なので外す */
+    }
+    S.parts[d.part]=d.v;
+  }
   else if(d.set)S[d.set]=d.v;
   else if(d.tgt)act[tab]=d.tgt;
   else if(d.col){const t=curTarget();if(t)S.c[t]=d.col}
@@ -576,8 +608,14 @@ $('rand').addEventListener('click',()=>{
   const OPTIONAL={hakama:.3,haori:.3,gloves:.2,hat:.25,kazari:.5,lace:.2,bag:.35};
   for(const p of PARTS){
     if(p.k==='body'||p.k==='face')continue;
-    const have=p.items.map(x=>x[0]).filter(id=>state(p.k,id)===true);
+    const have=p.items.filter(x=>fits(x,S.parts.body)).map(x=>x[0]).filter(id=>state(p.k,id)===true);
     if(!have.length)continue;
+    if(p.k==='hair'){   /* ふつうは素体向けの髪型。ときどき（2割）は逆も */
+      const own=have.filter(id=>id.startsWith('m_')===(S.parts.body==='m'));
+      S.parts.hair=pick(own.length&&Math.random()<.8?own:have);
+      continue;
+    }
+    if(p.k==='kazari'&&S.parts.body==='m'){S.parts.kazari='none';continue}
     S.parts[p.k]=p.k in OPTIONAL&&Math.random()>OPTIONAL[p.k]?'none':pick(have);
   }
   S.base=pick(Object.keys(BASE).filter(k=>k!=='muji'));S.ov=Math.random()<.35?'none':pick(Object.keys(MOTIF));
@@ -621,7 +659,7 @@ const KB=Object.keys(BASE),KO=Object.keys(OV),KE=Object.keys(ERI);
 const b64e=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 function encodeCard(st){
-  const pi=PARTS.map(p=>{const i=p.items.findIndex(x=>x[0]===st.parts[p.k]);return i+1});
+  const pi=PARTS.map(p=>{const i=p.items.findIndex(x=>x[0]===pid(st,p.k));return i+1});
   const ci=CKEYS.map(k=>{const i=ALL.findIndex(x=>x[1]===st.c[k]);return i>=0?i:st.c[k].slice(1)});
   const days=DAYS.reduce((m,[d],i)=>m|(st.days.includes(d)?1<<i:0),0);
   const arr=[1,pi,KB.indexOf(st.base),KO.indexOf(st.ov),Math.round(st.bs*20),Math.round(st.os*20),KE.indexOf(st.eriPat),KB.indexOf(st.obiPat),KB.indexOf(st.haoriPat),KB.indexOf(st.bgPat),ci,st.name.slice(0,12),st.msg.slice(0,28),days];

@@ -39,25 +39,28 @@
 ファイル名は**半角英数字**で、一覧のとおりにつけ、すべて `images` フォルダに入れます。
 画像がないパーツは、アプリに「画像なし」と出るだけで、エラーにはなりません。
 
+「女」「男」は、その素体のときだけ選べるパーツです。書いていないものは、どちらの素体でも選べます。
+**顔と髪型は、男女どちらの素体でも全部選べます。**
+
 | 重なり順 | パーツ | ファイル名 | 色 |
 | :---: | --- | --- | :---: |
 | 2 | 素体（女性・男性） | `body_f.png` `body_m.png` | 変わらない |
-| 3 | 草履の台 | `shoes_zori.png`（鼻緒をのぞいた台） | 変わる |
+| 3 | 草履・雪駄の台 | `shoes_zori.png` `shoes_setta.png`（男）（鼻緒をのぞいた台） | 変わる |
 | 4 | 足袋 | `tabi_01_f.png`（女性の素体用） `tabi_01_m.png`（男性の素体用） | 変わる |
-| 5 | 草履の鼻緒・靴 | `shoes_zori_top.png`（鼻緒） `shoes_boots.png` `shoes_heel.png` `shoes_sneaker.png` | 変わる |
-| 6 | 着物 | `kimono_furisode.png` `kimono_komon.png` `kimono_kinagashi.png` | 変わる（地紋・重ね柄） |
-| 7 | レースの袖 | `lace_01.png` | 変わる |
-| 8 | 半衿 | `eri_01.png` | 変わる（柄） |
-| 9 | 帯 | `obi_01.png` `obi_02.png` | 変わる（柄） |
-| 10 | 帯揚げ | `obiage_01.png` | 変わる |
-| 11 | 帯締め | `obijime_01.png` | 変わる |
-| 12 | 袴 | `hakama_01.png` | 変わる |
-| 13 | 羽織（羽織紐も） | `haori_01.png` | 変わる（柄） |
-| 14 | 手袋 | `gloves_01.png` | 変わる |
-| 15 | バッグ | `bag_kinchaku.png` `bag_kago.png` `bag_hand.png` | 変わる |
-| 16 | 顔 | `face_01.png` `face_02.png` | 変わらない |
-| 17 | 髪型 | `hair_01.png` `hair_02.png` | 変わらない |
-| 18 | 帽子 | `hat_beret.png` `hat_fedora.png` | 変わる |
+| 5 | 鼻緒・靴 | `shoes_zori_top.png` `shoes_setta_top.png`（男）（鼻緒） `shoes_boots.png` `shoes_heel.png`（女） `shoes_sneaker.png` | 変わる |
+| 6 | 着物 | `kimono_furisode.png`（女） `kimono_komon.png`（女） `kimono_kinagashi.png`（男） | 変わる（地紋・重ね柄） |
+| 7 | レースの袖 | `lace_01.png`（女） | 変わる |
+| 8 | 半衿 | `eri_01.png`（女） `eri_m.png`（男） | 変わる（柄） |
+| 9 | 帯 | `obi_01.png`（女） `obi_02.png`（女） `obi_kaku.png`（男・角帯） | 変わる（柄） |
+| 10 | 帯揚げ | `obiage_01.png`（女） | 変わる |
+| 11 | 帯締め | `obijime_01.png`（女） | 変わる |
+| 12 | 袴 | `hakama_01.png`（女） `hakama_m.png`（男） | 変わる |
+| 13 | 羽織（羽織紐も） | `haori_01.png`（女） `haori_m.png`（男） | 変わる（柄） |
+| 14 | 手袋 | `gloves_01.png`（女） | 変わる |
+| 15 | バッグ | `bag_kinchaku.png` `bag_kago.png` `bag_hand.png`（以上 女） `bag_shingen.png`（男・信玄袋） | 変わる |
+| 16 | 顔 | `face_01.png` `face_02.png` `face_m_01.png` `face_m_02.png` | 変わらない |
+| 17 | 髪型 | `hair_01.png` `hair_02.png` `hair_m_a.png` `hair_m_b.png` `hair_m_c.png` | 変わらない |
+| 18 | 帽子 | `hat_beret.png` `hat_fedora.png` `hat_boater.png`（カンカン帽） | 変わる |
 | 19 | 髪飾り | `kazari_01.png` | 変わらない |
 
 重なり順は、数字が小さいほど奥、大きいほど手前です。背景（1）はアプリが描きます。
@@ -66,7 +69,7 @@
 
 - **着物は手を隠さない**：手は素体に描きます。袖口から手が見えるように、手の部分は透明のままにします。
 - **足袋は素体と別の画像**：素体には足袋を描かず、足袋だけを `tabi_01_f.png`（男性は `_m`）に描きます。
-- **草履は2枚に分ける**：足袋の下に来る台を `shoes_zori.png`、足袋の上に来る鼻緒を `shoes_zori_top.png` に描きます。
+- **草履・雪駄は2枚に分ける**：足袋の下に来る台を `shoes_zori.png`、足袋の上に来る鼻緒を `shoes_zori_top.png` に描きます（雪駄も同じ）。
   ブーツやスニーカーのように足袋を覆う履物は、1枚（`_top` なし）で足袋の上に重なります。
 - **履物は裾の下**：履物と足袋は着物より奥に重なります。
 - **袴は帯の手前**、**羽織は袴の手前**に重なります。
@@ -78,14 +81,16 @@
 
 1. `images/kimono_houmongi.png` を作って入れます（着物は色が変わるパーツなので、白〜灰色で描きます）。
 2. `index.html` をテキストエディタで開き、`const PARTS=[` で始まる一覧を探します。
-3. 着物の行の `items` に、`['houmongi','訪問着']` を足します。
+3. 着物の行の `items` の**いちばん最後**に、`['houmongi','訪問着','f']` を足します。
+   3つめの `'f'` は「女性の素体だけ」という印です。男性だけなら `'m'`、どちらでもよいなら書きません。
+   最後に足すのは、前に作ったカードのQRコードを読めるままにするためです。
 
 ```js
-{k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖'],['komon','小紋'],['kinagashi','着流し（男性）'],['houmongi','訪問着']],fill:'kimono'},
+{k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖','f'],['komon','小紋','f'],['kinagashi','着流し','m'],['houmongi','訪問着','f']],fill:'kimono'},
 ```
 
 ファイル名は「キー（`kimono`）＋ `_` ＋ ID（`houmongi`）＋ `.png`」になります。
-顔や帯も同じように、`['03','顔3']` のように足せます。
+顔や帯も同じように、`['03','顔5']` のように足せます。
 
 ---
 
