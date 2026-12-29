@@ -86,7 +86,7 @@
    最後に足すのは、前に作ったカードのQRコードを読めるままにするためです。
 
 ```js
-{k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖','f'],['komon','小紋','f'],['kinagashi','着流し','m'],['houmongi','訪問着','f']],fill:'kimono'},
+{k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖','f'],['komon','着物','f'],['kinagashi','着流し','m'],['houmongi','訪問着','f']],fill:'kimono'},
 ```
 
 ファイル名は「キー（`kimono`）＋ `_` ＋ ID（`houmongi`）＋ `.png`」になります。
