@@ -48,7 +48,7 @@
 | 3 | 草履・雪駄の台 | `shoes_zori.png` `shoes_setta.png`（男）（鼻緒をのぞいた台） | 変わる |
 | 4 | 足袋 | `tabi_01_f.png`（女性の素体用） `tabi_01_m.png`（男性の素体用） | 変わる |
 | 5 | 鼻緒・靴 | `shoes_zori_top.png` `shoes_setta_top.png`（男）（鼻緒） `shoes_boots.png` `shoes_heel.png`（女） `shoes_sneaker.png` | 変わる |
-| 6 | 着物 | `kimono_furisode.png`（女） `kimono_komon.png`（女） `kimono_kinagashi.png`（男） | 変わる（地紋・重ね柄） |
+| 6 | 着物 | `kimono_komon.png`（女） `kimono_kinagashi.png`（男） | 変わる（地紋・重ね柄） |
 | 7 | レースの袖 | `lace_01.png`（女） | 変わる |
 | 8 | 半衿 | `eri_01.png`（女） `eri_m.png`（男） | 変わる（柄） |
 | 9 | 帯 | `obi_01.png`（女） `obi_02.png`（女） `obi_kaku.png`（男・角帯） | 変わる（柄） |
@@ -86,7 +86,7 @@
    最後に足すのは、前に作ったカードのQRコードを読めるままにするためです。
 
 ```js
-{k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['furisode','振袖','f'],['komon','着物','f'],['kinagashi','着流し','m'],['houmongi','訪問着','f']],fill:'kimono'},
+{k:'kimono', n:'着物の形', tab:'kimono',none:false,items:[['komon','着物','f'],['kinagashi','着流し','m'],['houmongi','訪問着','f']],fill:'kimono'},
 ```
 
 ファイル名は「キー（`kimono`）＋ `_` ＋ ID（`houmongi`）＋ `.png`」になります。
