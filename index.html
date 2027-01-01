@@ -90,7 +90,7 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
   <div id="card" role="img" aria-label="できあがったカード"><canvas id="view" width="400" height="680"></canvas><p id="empty" hidden>images フォルダに画像を入れると、ここに人物が表示されます</p></div>
   <div class="acts">
     <button class="btn" id="rand" type="button">おまかせ</button>
-    <button class="btn main" id="save" type="button">画像にする</button>
+    <button class="btn main" id="save" type="button">写真に保存</button>
   </div>
 </div>
 <div id="ctrl">
@@ -150,7 +150,7 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 <ol>
 <li><b>送信先のサーバーがありません。</b>本アプリは、表示に必要なファイル（HTMLとイラストの画像）を読み込むだけの静的なWebページです。入力された内容を受け取るサーバーやデータベースはありません。</li>
 <li><b>保存先はお使いの端末の中だけです。</b>ニックネーム・ひとこと・選んだパーツや色、受け取ったカードは、ブラウザの保存領域（localStorage）に保存されます。これは端末内の領域で、運営者は見ることも取り出すこともできません。</li>
-<li><b>画像も端末の中で作られます。</b>「画像にする」で作るカード画像は、ブラウザの中で描画されます。画像がどこかに送られることはありません。</li>
+<li><b>画像も端末の中で作られます。</b>「写真に保存」で作るカード画像は、ブラウザの中で描画されます。画像がどこかに送られることはありません。</li>
 <li><b>アクセス解析・広告・外部サービスを使っていません。</b>アクセス解析ツール、広告、SNSの埋め込み、外部フォントなど、閲覧情報が外部に送られる仕組みは組み込んでいません。</li>
 <li><b>アカウントがありません。</b>メールアドレスや電話番号などを入力する欄はありません。</li>
 <li><b>誰でも確かめられます。</b>本アプリのプログラムはすべてGitHubで公開しています（https://github.com/akiwasunshine-cell/kimono-card）。外部への送信処理がないことを、誰でも確かめられます。</li>
@@ -171,6 +171,7 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 <ul>
 <li>ほかの人の個人情報をカードに書くこと</li>
 <li>ほかの人になりすますこと</li>
+<li>受け取ったほかの人のカードを、本人の許可なくSNSなどに載せること</li>
 <li>ほかの人を傷つけたり、差別したりする言葉を書くこと</li>
 <li>法律や公の秩序に反すること</li>
 <li>本アプリやイベントの運営を妨げること</li>
@@ -179,7 +180,7 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 
 <h3>第6条（作ったカードの扱い）</h3>
 <ol>
-<li>利用者が作ったカードの画像は、個人の思い出として保存したり、SNSに投稿したりして自由に使えます。</li>
+<li>利用者が自分で作ったカードの画像は、個人の思い出として保存したり、SNSに投稿したりして自由に使えます。</li>
 <li>本アプリのプログラムや画面のデザインの権利は運営者に、イラストの権利はその作者にあります。カードの画像を個人で使う範囲を超えて、イラストだけを取り出して使うことはしないでください。伝統文様そのものは誰のものでもありません。</li>
 </ol>
 
@@ -223,11 +224,12 @@ footer button{background:none;border:0;text-decoration:underline;min-height:44px
 <dialog id="frdlg" aria-labelledby="frName">
   <h2 id="frName" style="margin:0 0 10px"></h2>
   <canvas id="frView" class="cardview" width="400" height="680"></canvas>
-  <div class="acts" style="margin-top:12px"><button class="btn" id="frDel" type="button">このカードを消す</button><button class="btn main" id="frClose" type="button">閉じる</button></div>
+  <div class="acts" style="margin-top:12px"><button class="btn" id="frDel" type="button">このカードを消す</button><button class="btn main" id="frSave" type="button">写真に保存</button><button class="btn" id="frClose" type="button">閉じる</button></div>
 </dialog>
 <dialog id="dlg">
   <img id="out" alt="カードの画像">
-  <p id="howto">画像を長押し（パソコンは右クリック）して保存してください。</p>
+  <p id="howto">下の画像を長押しして「写真に保存」（または「画像を保存」）を選んでください。パソコンは「ダウンロード」を押してください。</p>
+  <p id="frNote" class="note" hidden>受け取ったカードは、その人のものです。本人の許可なくSNSなどに載せないでください。</p>
   <p id="dlgMsg" hidden></p>
   <div class="acts"><a class="btn main dl" id="dl" download="kimono-card.png">ダウンロード</a><button class="btn" id="close" type="button">閉じる</button></div>
 </dialog>
@@ -612,26 +614,28 @@ $('rand').addEventListener('click',()=>{
   update();
 });
 
-/* ---------- 画像にする ---------- */
-function showResult(url,msg){
+/* ---------- 写真に保存（カードを1枚の画像にする） ---------- */
+function showResult(url,msg,friend){
+  $('frNote').hidden=!friend||!url;$('dl').download=friend?'kimono-card-friend.png':'kimono-card.png';
   $('out').hidden=!url;if(url){$('out').src=url;$('dl').href=url}
   $('dl').hidden=!url;$('howto').hidden=!url;
   $('dlgMsg').hidden=!msg;$('dlgMsg').textContent=msg||'';
   $('dlg').showModal();
 }
-$('save').addEventListener('click',async()=>{
+async function savePhoto(st,friend){
   let cv;
-  try{({cv}=await renderCard(S,2))}catch(e){showResult('','カードの絵を作れませんでした。もう一度お試しください。');return}
+  try{({cv}=await renderCard(st,2))}catch(e){showResult('','カードの絵を作れませんでした。もう一度お試しください。');return}
   let url='';
   try{url=cv.toDataURL('image/png')}
   catch(e){
     showResult('',location.protocol==='file:'
-      ?'ファイルを直接開いているため（アドレスが file:// で始まる）、ブラウザの安全のしくみで画像にできません。README.md の「アプリの開き方」にある方法（VS Code の Live Server など）で開くと、画像にできます。'
+      ?'ファイルを直接開いているため（アドレスが file:// で始まる）、ブラウザの安全のしくみで写真に保存できません。README.md の「アプリの開き方」にある方法（VS Code の Live Server など）で開くと、画像にできます。'
       :'画像を作れませんでした。もう一度お試しください。');
     return;
   }
-  showResult(url,'');
-});
+  showResult(url,'',friend);
+}
+$('save').addEventListener('click',()=>savePhoto(S,false));
 $('close').addEventListener('click',()=>$('dlg').close());
 
 /* =====================================================================
@@ -750,12 +754,13 @@ function renderSwap(){
 $('friends').addEventListener('click',async e=>{
   const b=e.target.closest('[data-fr]');if(!b)return;const i=+b.dataset.fr,x=FRIENDS[i];if(!x)return;
   $('frName').textContent=(x.st.name||'ニックネーム')+' さんのカード';
-  $('frDel').dataset.i=i;
+  $('frDel').dataset.i=i;$('frSave').dataset.i=i;
   const c=$('frView');try{const {cv}=await renderCard(x.st,1.5);c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0)}catch(e){}
   $('frdlg').showModal();
 });
 $('frDel').addEventListener('click',()=>{const i=+$('frDel').dataset.i;FRIENDS.splice(i,1);saveFriends();$('frdlg').close();renderPanel()});
 $('frClose').addEventListener('click',()=>$('frdlg').close());
+$('frSave').addEventListener('click',()=>{const x=FRIENDS[+$('frSave').dataset.i];if(x)savePhoto(x.st,true)});
 
 /* 受け取り：アドレスに #c= が付いて開かれたとき */
 let incoming=null;
